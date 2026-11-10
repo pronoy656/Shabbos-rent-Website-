@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { User, Menu } from "lucide-react";
 import { useState, useEffect } from "react";
 import AddApartmentModal from "./AddApartmentModal";
@@ -12,12 +12,9 @@ import FavoritesDropdown from "./navbar/FavoritesDropdown";
 import NotificationsDropdown from "./navbar/NotificationsDropdown";
 import UserDropdown from "./navbar/UserDropdown";
 import MobileMenuDrawer from "./navbar/MobileMenuDrawer";
-import { logout, clearAuthSession } from "@/services/auth.service";
-import { toast } from "sonner";
 
 export default function MainNavbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { t } = useLanguage();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -31,26 +28,15 @@ export default function MainNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const syncRole = () => {
-      setUserRole(localStorage.getItem("userRole"));
-      setIsOwner(localStorage.getItem("hasUserListing") === "true");
-    };
-    syncRole();
-    window.addEventListener("storage", syncRole);
-    return () => window.removeEventListener("storage", syncRole);
-  }, [isAddModalOpen]);
+    setUserRole(localStorage.getItem("userRole"));
+    setIsOwner(localStorage.getItem("hasUserListing") === "true");
+  }, []);
 
-  const handleLogout = async () => {
-    setIsDropdownOpen(false);
-    setIsMobileMenuOpen(false);
-    clearAuthSession();
+  const handleLogout = () => {
+    localStorage.removeItem("userRole");
     setUserRole(null);
-    setIsOwner(false);
-    toast.success("Logged out successfully");
-    try {
-      await logout();
-    } catch {}
-    router.replace("/");
+    setIsDropdownOpen(false);
+    window.location.href = "/login";
   };
 
   const navLinks = [
@@ -64,14 +50,14 @@ export default function MainNavbar() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-zinc-100 dark:bg-zinc-950/80 dark:border-zinc-800">
-        <div className="container mx-auto px-4 h-24 flex items-center justify-between">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           {/* Logo & Branding */}
           <Link href="/" className="flex items-center gap-3 group">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/__לוגו רקע שקוף-02_.png"
               alt="Shabos Rent Logo"
-              className="w-auto h-[88px] object-contain shrink-0 transition-transform group-hover:scale-105"
+              className="w-auto h-16 object-contain shrink-0 transition-transform group-hover:scale-105"
             />
           </Link>
 
@@ -123,8 +109,8 @@ export default function MainNavbar() {
               />
             )}
 
-            <div className="flex items-center gap-3">
-              {(!userRole || userRole.toUpperCase() === "RENTER") && (
+            {!userRole ? (
+              <div className="flex items-center gap-3">
                 <button
                   onClick={() => setIsAddModalOpen(true)}
                   className="relative inline-flex h-10 overflow-hidden rounded-xl p-[2px] focus:outline-none cursor-pointer"
@@ -134,9 +120,6 @@ export default function MainNavbar() {
                     {t("nav.add_apartment")}
                   </span>
                 </button>
-              )}
-
-              {!userRole ? (
                 <Link
                   href="/login"
                   className="flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-zinc-900 bg-white border border-zinc-200 rounded-xl hover:bg-zinc-50 hover:border-zinc-300 dark:bg-zinc-900 dark:border-zinc-800 dark:text-white dark:hover:bg-zinc-800 transition-all shadow-sm"
@@ -144,8 +127,9 @@ export default function MainNavbar() {
                   <User className="w-4 h-4 text-zinc-500" />
                   {t("nav.login")}
                 </Link>
-              ) : (
-                <div className="flex items-center gap-4">
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
                 {/* Notifications Dropdown */}
                 <NotificationsDropdown
                   isOpen={isNotifDropdownOpen}
@@ -173,7 +157,6 @@ export default function MainNavbar() {
                 />
               </div>
             )}
-            </div>
           </div>
 
           {/* Mobile Menu Button */}

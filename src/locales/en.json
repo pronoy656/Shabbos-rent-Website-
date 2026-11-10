@@ -12,7 +12,6 @@
     "news": "News",
     "add_apartment": "Add Your Apartment",
     "dashboard": "Dashboard",
-    "go_to_my_apartment": "Go to my apartment",
     "settings": "Settings",
     "logout": "Log out",
     "login": "Login",
@@ -90,8 +89,6 @@
     "select_city": "Select City",
     "neighborhood": "Neighborhood",
     "select_neighborhood": "Select Neighborhood",
-    "select_city_first": "Select a city first",
-    "all_neighborhoods": "All Neighborhoods",
     "walking_time": "Walking Time",
     "select_walking_time": "Select Walking Time",
     "weekend": "Weekend",
@@ -369,7 +366,7 @@
       "add": "Add Your Apartment",
       "manage": "Manage My Apartment",
       "swap": "Apartment Swap",
-
+      "affiliate": "Affiliate Program",
       "notifications": "Notifications",
       "settings": "Settings",
       "home": "Home",
@@ -417,27 +414,7 @@
       "hide_desc": "Temporarily hide the apartment from search results (does not delete it). Useful for maintenance periods or personal use.",
       "manage_availability": "Manage availability by weekly Torah portions",
       "mark_shabatot": "Mark the Shabatot when the apartment is available for rent. The list shows only upcoming Shabatot.",
-      "upcoming_shabbat": "Upcoming Shabbat",
-      "no_calendar_dates": "No Shabbat Dates Available",
-      "no_calendar_dates_desc": "There are currently no upcoming Shabbatot configured in the system calendar. Please check back later.",
-      "no_notify_requests": "No Request Available",
-      "no_notify_requests_desc": "When renters ask to be notified when your apartment becomes available, they will appear here.",
-      "no_interested_requests": "No Request Available",
-      "no_interested_requests_desc": "When renters express interest in booking your apartment, their inquiries will appear here.",
-      "no_offers": "No Offers Available",
-      "no_offers_desc": "When renters submit custom price offers for specific dates, you'll find them here."
-    },
-    "swap": {
-      "title": "Apartment Swap Program",
-      "desc": "Swap apartments with verified Jewish homeowners across Israel for Shabbat & Yom Tov weekends at zero rental cost.",
-      "enabled": "Swap Enabled",
-      "paused": "Swap Paused",
-      "listing_required_title": "Apartment Listing Required",
-      "listing_required_desc": "You must have at least one active apartment listing to enable swap and participate in community Shabbat swaps.",
-      "create_listing_btn": "Create Apartment Listing",
-      "matches_tab": "Swap Matches",
-      "received_tab": "Received Requests",
-      "sent_tab": "Sent Requests"
+      "upcoming_shabbat": "Upcoming Shabbat"
     }
   },
   "admin": {
@@ -447,12 +424,11 @@
       "dashboard": "Dashboard",
       "apartments": "Apartments",
       "owners": "Owners",
-      "users": "Users",
       "renters": "Renters",
       "rentals": "Rentals",
       "swaps": "Swaps",
       "weekends": "Weekends",
-      "news": "News & Announcements",
+      "news": "News",
       "advertisements": "Advertisements",
       "alerts": "Alerts",
       "payments": "Payments"

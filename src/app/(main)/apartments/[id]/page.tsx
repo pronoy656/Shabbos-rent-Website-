@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState, use, Suspense, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, use, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import MainNavbar from "@/components/layout/MainNavbar";
 import ApartmentCard from "@/components/search/ApartmentCard";
 import { ApartmentData } from "@/types";
@@ -11,30 +12,10 @@ import {
   Coffee, Tv, Snowflake, Car, WashingMachine, Phone, MessageCircle, Copy, ChevronDown, Home, Footprints, Check, LockKeyhole, CheckCircle2, Navigation, Heart
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-
+import { mockBaseApartments } from "@/data/mockData";
 import { getCoordinatesForAddress, calculateWalkingMinutes, calculateDistanceKm } from "@/utils/distanceUtils";
 import { useFavorites } from "@/hooks/useFavorites";
 import { getTelLink, getWhatsAppLink } from "@/utils/phoneUtils";
-import { useApartment } from "@/hooks/useApartments";
-import { useSubmitOffer } from "@/hooks/useOfferRequests";
-import { useCreateInterestedRequest } from "@/hooks/useInterestedRequests";
-import { useCreateNotifyRequest } from "@/hooks/useNotifyRequests";
-import { useSendSwapRequest } from "@/hooks/useSwap";
-import { useMyApartment } from "@/hooks/useApartments";
-import { toast } from "sonner";
-import { getImageUrl } from "@/utils/imageUrl";
-import { ApartmentHistoryService } from "@/services/apartmentHistoryService";
-import { loadGoogleMaps } from "@/utils/googleMapsLoader";
-
-interface AvailableDateItem {
-  id: string | number;
-  date: string;
-  day: string;
-  reason: string;
-  isSpecial?: boolean;
-  specialPrice?: string | null;
-}
-
 // Constants
 const SHABBATOT = [
   { id: "devarim", name: "Devarim", date: "17/7" },
@@ -63,10 +44,26 @@ const SHABBATOT = [
   { id: "vayechi", name: "Vayechi", date: "25/12" }
 ];
 
+// Mock Data
+const galleryImages = [
+  "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&q=80",
+  "https://images.unsplash.com/photo-1502672260266-1c1de2d96674?w=800&q=80",
+  "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
+  "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=80",
+  "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80"
+];
+
 const mockAvailableDates = [
   { id: 1, date: "Oct 13 - 15", day: "Fri - Sun", reason: "Shabbos Parshat Bereishit" },
   { id: 2, date: "Oct 27 - 29", day: "Fri - Sun", reason: "Shabbos Parshat Lech Lecha" },
   { id: 3, date: "Nov 24 - 26", day: "Fri - Sun", reason: "Special Weekend" },
+];
+
+const similarApartments: ApartmentData[] = [
+  { id: "sim-1", title: "Luxury Penthouse near Beach", location: "Tel Aviv, Israel", image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80", price: 4000, rating: 4.9, reviews: 120, beds: 3, baths: 2, guests: 6, isSwapAvailable: true, verified: true, isAvailable: true },
+  { id: "sim-2", title: "Historic Stone House in Old City", location: "Jerusalem, Israel", image: "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=800&q=80", price: 4500, rating: 4.9, reviews: 150, beds: 4, baths: 3, guests: 10, isSwapAvailable: false, verified: true, isAvailable: false },
+  { id: "sim-3", title: "Elegant Residence with Panoramic View", location: "Jerusalem, Israel", image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80", price: 5000, rating: 4.8, reviews: 110, beds: 5, baths: 4, guests: 12, isSwapAvailable: true, verified: true, isAvailable: true },
+  { id: "sim-4", title: "Artistic Villa with Mountain Views", location: "Tzfat, Israel", image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80", price: 3000, rating: 4.9, reviews: 105, beds: 4, baths: 2, guests: 8, isSwapAvailable: true, verified: true, isAvailable: false },
 ];
 
 export default function ApartmentDetailsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -76,41 +73,8 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
   const searchParams = useSearchParams();
   const isSwapMode = searchParams.get("mode") === "swap";
 
-  const { data: apiApartment, isLoading: isAptLoading } = useApartment(id);
-  const { data: myAptData } = useMyApartment();
-  const myApartment = myAptData;
-  const { mutate: sendSwapRequest, isPending: isSendingSwapRequest } = useSendSwapRequest();
-
-  // Dynamic gallery images from backend
-  const apiImages: string[] = [];
-  if (apiApartment?.coverImage) {
-    apiImages.push(getImageUrl(apiApartment.coverImage));
-  }
-  if (apiApartment?.images && Array.isArray(apiApartment.images)) {
-    apiApartment.images.forEach((img) => {
-      if (img) apiImages.push(getImageUrl(img));
-    });
-  }
-
-  const currentGalleryImages = apiImages.length > 0 ? apiImages : ["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&q=80"];
-
   const [isAuthChecked, setIsAuthChecked] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isLoginPopupOpen, setIsLoginPopupOpen] = useState(false);
-  const [activeImage, setActiveImage] = useState(currentGalleryImages[0]);
-
-  useEffect(() => {
-    if (apiImages.length > 0) {
-      setActiveImage(apiImages[0]);
-    }
-  }, [apiApartment?.coverImage, JSON.stringify(apiApartment?.images)]);
-
-  // Track view history on backend
-  useEffect(() => {
-    if (id) {
-      ApartmentHistoryService.trackApartmentView(id);
-    }
-  }, [id]);
+  const [activeImage, setActiveImage] = useState(galleryImages[0]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDatesModalOpen, setIsDatesModalOpen] = useState(false);
   const [showAllAmenities, setShowAllAmenities] = useState(false);
@@ -126,348 +90,9 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
   const [isSwapModalOpen, setIsSwapModalOpen] = useState(false);
   const [swapModalState, setSwapModalState] = useState<"initial" | "contact">("initial");
   const [destInput, setDestInput] = useState("Great Synagogue, Jerusalem");
-  
-  // Map and Distance integration states
-  const [targetCoords, setTargetCoords] = useState<{lat: number, lng: number} | null>(null);
-  const [walkingMinsText, setWalkingMinsText] = useState("");
-  const [distanceKmText, setDistanceKmText] = useState("");
-  
-  const [targetSuggestions, setTargetSuggestions] = useState<any[]>([]);
-  const [isTargetDropdownOpen, setIsTargetDropdownOpen] = useState(false);
-  const [isTargetLoading, setIsTargetLoading] = useState(false);
-  const [isMapLoaded, setIsMapLoaded] = useState(false);
-  const targetContainerRef = useRef<HTMLDivElement>(null);
-
-  const autocompleteServiceRef = useRef<any>(null);
-  const distanceMatrixServiceRef = useRef<any>(null);
-  const geocoderRef = useRef<any>(null);
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<any>(null);
-  const routePolylineRef = useRef<any>(null);
-  const aptMarkerRef = useRef<any>(null);
-  const fallbackDestMarkerRef = useRef<any>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    loadGoogleMaps().then((googleMaps) => {
-      if (!mounted) return;
-      if (googleMaps.places?.AutocompleteService) {
-        autocompleteServiceRef.current = new googleMaps.places.AutocompleteService();
-      }
-      if (googleMaps.Geocoder) {
-        geocoderRef.current = new googleMaps.Geocoder();
-      }
-      
-      // Initialize Map
-      if (mapContainerRef.current && !mapInstanceRef.current && apiApartment) {
-        const aptLat = apiApartment?.lat || apiApartment?.marker?.lat || 31.7745;
-        const aptLng = apiApartment?.lng || apiApartment?.marker?.lng || 35.2150;
-        
-        mapInstanceRef.current = new googleMaps.Map(mapContainerRef.current, {
-          center: { lat: aptLat, lng: aptLng },
-          zoom: 15,
-          mapTypeControl: false,
-          streetViewControl: false,
-          fullscreenControl: true,
-        });
-
-        // Setup Polyline for Routes API
-        if (googleMaps.Polyline) {
-          routePolylineRef.current = new googleMaps.Polyline({
-            map: mapInstanceRef.current,
-            strokeColor: "#4c55a4",
-            strokeWeight: 5,
-          });
-        }
-
-        aptMarkerRef.current = new googleMaps.Marker({
-          position: { lat: aptLat, lng: aptLng },
-          map: mapInstanceRef.current,
-          title: apiApartment?.title || "Apartment Location",
-          icon: {
-            url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50" width="40" height="50">
-                <path d="M20 0C8.954 0 0 8.954 0 20c0 14.5 20 30 20 30s20-15.5 20-30C40 8.954 31.046 0 20 0z" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>
-                <path d="M12 18v10h5v-6h6v6h5v-10l-8-7-8 7z" fill="#ffffff"/>
-              </svg>
-            `),
-            scaledSize: new googleMaps.Size(40, 50),
-            anchor: new googleMaps.Point(20, 50),
-          },
-          animation: googleMaps.Animation.DROP,
-          zIndex: 10
-        });
-
-        // Add a subtle bounce when clicked
-        aptMarkerRef.current.addListener('click', () => {
-          if (aptMarkerRef.current.getAnimation() !== null) {
-            aptMarkerRef.current.setAnimation(null);
-          } else {
-            aptMarkerRef.current.setAnimation(googleMaps.Animation.BOUNCE);
-            setTimeout(() => {
-              if (aptMarkerRef.current) aptMarkerRef.current.setAnimation(null);
-            }, 1400); // Stop bouncing after 2 bounces
-          }
-        });
-
-        setIsMapLoaded(true);
-      }
-    }).catch(console.warn);
-    return () => { mounted = false; };
-  }, [apiApartment]);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (targetContainerRef.current && !targetContainerRef.current.contains(e.target as Node)) {
-        setIsTargetDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const calculateDistanceWithGoogle = useCallback(async (destLat: number, destLng: number) => {
-    const aptLat = apiApartment?.lat || apiApartment?.marker?.lat;
-    const aptLng = apiApartment?.lng || apiApartment?.marker?.lng;
-    
-    if (!aptLat || !aptLng) return;
-    
-    // Always ensure the apartment marker is visible
-    if (aptMarkerRef.current && mapInstanceRef.current) {
-      aptMarkerRef.current.setMap(mapInstanceRef.current);
-    }
-    
-    // Always draw or update destination pin
-    if (!fallbackDestMarkerRef.current && mapInstanceRef.current) {
-      fallbackDestMarkerRef.current = new (window as any).google.maps.Marker({
-         position: { lat: destLat, lng: destLng },
-         map: mapInstanceRef.current,
-         title: "Target Destination",
-         icon: {
-           url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50" width="40" height="50">
-               <path d="M20 0C8.954 0 0 8.954 0 20c0 14.5 20 30 20 30s20-15.5 20-30C40 8.954 31.046 0 20 0z" fill="#3b82f6" stroke="#ffffff" stroke-width="2.5"/>
-               <circle cx="20" cy="18" r="8" fill="#ffffff"/>
-             </svg>
-           `),
-           scaledSize: new (window as any).google.maps.Size(40, 50),
-           anchor: new (window as any).google.maps.Point(20, 50),
-         },
-         animation: (window as any).google.maps.Animation.DROP,
-         zIndex: 20
-      });
-      
-      fallbackDestMarkerRef.current.addListener('click', () => {
-        if (fallbackDestMarkerRef.current.getAnimation() !== null) {
-          fallbackDestMarkerRef.current.setAnimation(null);
-        } else {
-          fallbackDestMarkerRef.current.setAnimation((window as any).google.maps.Animation.BOUNCE);
-          setTimeout(() => {
-            if (fallbackDestMarkerRef.current) fallbackDestMarkerRef.current.setAnimation(null);
-          }, 1400);
-        }
-      });
-    } else if (fallbackDestMarkerRef.current) {
-      fallbackDestMarkerRef.current.setPosition({ lat: destLat, lng: destLng });
-      fallbackDestMarkerRef.current.setMap(mapInstanceRef.current);
-      fallbackDestMarkerRef.current.setAnimation((window as any).google.maps.Animation.DROP);
-    }
-    
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
-    if (apiKey) {
-      try {
-        const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Goog-Api-Key": apiKey,
-            "X-Goog-FieldMask": "routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline"
-          },
-          body: JSON.stringify({
-            origin: { location: { latLng: { latitude: aptLat, longitude: aptLng } } },
-            destination: { location: { latLng: { latitude: destLat, longitude: destLng } } },
-            travelMode: "WALK"
-          })
-        });
-        
-        if (res.ok) {
-          const data = await res.json();
-          if (data.routes && data.routes.length > 0) {
-            const route = data.routes[0];
-            
-            // Format distance and duration
-            const distKm = Math.round((route.distanceMeters || 0) / 100) / 10;
-            const durationSecs = parseInt(route.duration?.replace('s', '') || '0', 10);
-            const durationMins = Math.round(durationSecs / 60);
-            
-            setDistanceKmText(`${distKm} km`);
-            setWalkingMinsText(`${durationMins} mins`);
-            
-            // Draw polyline if geometry library is available
-            if (route.polyline?.encodedPolyline && (window as any).google?.maps?.geometry?.encoding) {
-              const path = (window as any).google.maps.geometry.encoding.decodePath(route.polyline.encodedPolyline);
-              if (routePolylineRef.current) {
-                // Clear existing path first
-                routePolylineRef.current.setPath([]);
-                
-                // Animate drawing the polyline
-                let step = 0;
-                const numSteps = path.length;
-                const animate = () => {
-                  if (step < numSteps) {
-                    const currentPath = routePolylineRef.current.getPath();
-                    // Add points dynamically. Speed scales with path length (~1-1.5s total duration)
-                    const pointsPerFrame = Math.max(1, Math.ceil(numSteps / 45)); 
-                    for (let i = 0; i < pointsPerFrame && step < numSteps; i++) {
-                      currentPath.push(path[step]);
-                      step++;
-                    }
-                    requestAnimationFrame(animate);
-                  }
-                };
-                requestAnimationFrame(animate);
-              }
-              
-              // Fit bounds to polyline
-              const bounds = new (window as any).google.maps.LatLngBounds();
-              path.forEach((latLng: any) => bounds.extend(latLng));
-              if (mapInstanceRef.current) {
-                mapInstanceRef.current.fitBounds(bounds, 50);
-              }
-              return; // Success! Exit early.
-            }
-          }
-        }
-      } catch (err) {
-        console.error("Routes API failed:", err);
-      }
-    }
-
-    // Fallback to Haversine if Google Routes API fails or no API key
-    const km = calculateDistanceKm(destLat, destLng, aptLat, aptLng);
-    const mins = Math.max(2, Math.round(km * 13.33));
-    setDistanceKmText(`${km} km`);
-    setWalkingMinsText(`${mins} mins`);
-    
-    // Re-center map to fit both pins with padding
-    if (mapInstanceRef.current) {
-      const bounds = new (window as any).google.maps.LatLngBounds();
-      bounds.extend({ lat: aptLat, lng: aptLng });
-      bounds.extend({ lat: destLat, lng: destLng });
-      mapInstanceRef.current.fitBounds(bounds, 50); // 50px padding
-    }
-  }, [apiApartment]);
-
-  const handleTargetSearch = (val: string) => {
-    setDestInput(val);
-    if (!val.trim()) {
-      setTargetSuggestions([]);
-      setIsTargetDropdownOpen(false);
-      return;
-    }
-    
-    setIsTargetLoading(true);
-    setIsTargetDropdownOpen(true);
-    
-    if (autocompleteServiceRef.current) {
-      autocompleteServiceRef.current.getPlacePredictions({
-        input: val + ", Israel",
-        componentRestrictions: { country: "il" }
-      }, (predictions: any[], status: string) => {
-        setIsTargetLoading(false);
-        if (status === "OK" && predictions) {
-          setTargetSuggestions(predictions.slice(0, 5));
-        } else {
-          setTargetSuggestions([]);
-        }
-      });
-    }
-  };
-
-  const handleSelectTargetPlace = (place: any) => {
-    const text = place.structured_formatting?.main_text || place.description;
-    setDestInput(text);
-    setIsTargetDropdownOpen(false);
-    
-    if (geocoderRef.current && place.place_id) {
-      geocoderRef.current.geocode({ placeId: place.place_id }, (results: any[], status: string) => {
-        if (status === "OK" && results?.[0]) {
-          const location = results[0].geometry.location;
-          const lat = location.lat();
-          const lng = location.lng();
-          setTargetCoords({ lat, lng });
-          calculateDistanceWithGoogle(lat, lng);
-        }
-      });
-    }
-  };
 
   const [isUnavailableModalOpen, setIsUnavailableModalOpen] = useState(false);
   const [isNotified, setIsNotified] = useState(false);
-  
-  const [offerPriceInput, setOfferPriceInput] = useState("");
-  const [offerMessageInput, setOfferMessageInput] = useState("");
-
-  const { mutate: createInterested, isPending: isSendingInterested } = useCreateInterestedRequest();
-  const { mutate: createNotify, isPending: isSendingNotify } = useCreateNotifyRequest();
-  const { mutate: submitOfferMutation, isPending: isSendingOffer } = useSubmitOffer();
-
-  const handleProposeSwapFromDetails = () => {
-    if (!myApartment?.id) {
-      toast.error("You must list an apartment first to propose a swap.");
-      return;
-    }
-    if (!selectedDate) {
-      toast.error("Please select a weekend from the calendar first to propose a swap.");
-      return;
-    }
-    sendSwapRequest(
-      {
-        fromAppId: myApartment.id,
-        toAppId: id,
-        weekend: selectedDate,
-      },
-      {
-        onSuccess: () => {
-          setIsSwapSuccessModalOpen(true);
-        },
-        onError: (err: any) => {
-          toast.error(err?.response?.data?.message || "Failed to send swap request.");
-        },
-      }
-    );
-  };
-
-  const handleInterestedClick = () => {
-    if (!id) return;
-    createInterested(
-      { apartmentId: id },
-      {
-        onSuccess: () => {
-          toast.success("Interested request sent successfully!");
-        },
-        onError: (err: any) => {
-          toast.error(err?.response?.data?.message || "Failed to send request.");
-        },
-      }
-    );
-  };
-
-  const handleNotifyMe = () => {
-    if (!id) return;
-    createNotify(
-      { apartmentId: id },
-      {
-        onSuccess: () => {
-          setIsNotified(true);
-          toast.success("You will be notified when available!");
-        },
-        onError: (err: any) => {
-          toast.error(err?.response?.data?.message || "Failed to setup notification.");
-        },
-      }
-    );
-  };
 
   // Reviews Feature (R1 & R2)
   const [isWriteReviewModalOpen, setIsWriteReviewModalOpen] = useState(false);
@@ -547,11 +172,25 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
   const [isWeekendDropdownOpen, setIsWeekendDropdownOpen] = useState(false);
   const [selectedWeekendForOffer, setSelectedWeekendForOffer] = useState("");
   
-  const [isSwapSuccessModalOpen, setIsSwapSuccessModalOpen] = useState(false);
-  
+  const handleNotifyMe = () => {
+    if (typeof window !== "undefined") {
+      const existing = localStorage.getItem("notify_me_requests");
+      const requests = existing ? JSON.parse(existing) : [];
+      const userEmail = localStorage.getItem("userEmail") || "user@example.com";
+      requests.push({
+        id: `notify-${Date.now()}`,
+        apartmentId: id,
+        apartmentTitle: targetApartment?.title || "Beautiful Apartment in Jerusalem",
+        userEmail,
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      });
+      localStorage.setItem("notify_me_requests", JSON.stringify(requests));
+    }
+    setIsNotified(true);
+    setIsNotifySuccessModalOpen(true);
+  };
 
-
-  const [selectedAgreedWeek, setSelectedAgreedWeek] = useState("");
+  const [selectedAgreedWeek, setSelectedAgreedWeek] = useState(mockAvailableDates[0].date);
   const [confirmedShabbosDate, setConfirmedShabbosDate] = useState("");
   const [activeConfirmationCode, setActiveConfirmationCode] = useState("");
   const [isConfCopied, setIsConfCopied] = useState(false);
@@ -563,7 +202,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
 
   const executeRenterConfirm = (targetWeek: string) => {
     const userEmail = typeof window !== "undefined" ? localStorage.getItem("userEmail") || "renter@example.com" : "renter@example.com";
-    const currentWeek = targetWeek || (availableDates[0]?.date ?? "Upcoming Shabbat");
+    const currentWeek = targetWeek || "Oct 13 - 15";
     const codeKey = `confirm_${userEmail}_apt${id}_${currentWeek.replace(/[^a-zA-Z0-9]/g, "")}`;
     
     let code = typeof window !== "undefined" ? localStorage.getItem(codeKey) : null;
@@ -581,16 +220,16 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
         const newBooking = {
           id: `b-conf-${Date.now()}`,
           apartmentId: id,
-          title: displayTitle,
-          address: `${displayStreet}, ${displayNeighborhood}, ${displayCity}`,
+          title: "Beautiful Apartment in Jerusalem",
+          address: "Ramban St 14, Rehavia, Jerusalem, Israel",
           dates: currentWeek,
           confirmationCode: code,
-          hostName: apiApartment?.user?.username || "Host",
-          hostPhone: ownerPhone,
-          hostEmail: apiApartment?.user?.email || "owner@shabbosrent.com",
+          hostName: "Moshe & Chaim Estates",
+          hostPhone: "+972 54-123-4567",
+          hostEmail: "owner@shabbosrent.com",
           status: "Confirmed",
-          amount: displayPrice,
-          image: currentGalleryImages[0]
+          amount: "₪4,500",
+          image: galleryImages[0]
         };
         localStorage.setItem("user_booking_history", JSON.stringify([newBooking, ...existingBookings]));
       }
@@ -604,17 +243,40 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const isLogged = localStorage.getItem("userRole") !== null;
-      setIsLoggedIn(isLogged);
-      setIsAuthChecked(true);
+      const isLoggedIn = localStorage.getItem("userRole") !== null;
+      if (!isLoggedIn) {
+        const currentPath = `/apartments/${id}${isSwapMode ? '?mode=swap' : ''}`;
+        router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
+      } else {
+        setIsAuthChecked(true);
+      }
     }
-  }, []);
+  }, [id, isSwapMode, router]);
 
-  // Record current apartment into Recently Viewed localStorage history
+  // Record current apartment into Recently Viewed localStorage history (logged in users only)
   useEffect(() => {
-    if (typeof window !== "undefined" && isAuthChecked && apiApartment && !isAptLoading) {
+    if (typeof window !== "undefined" && isAuthChecked) {
+      const userRole = localStorage.getItem("userRole");
+      if (!userRole) return;
+
       try {
-        const aptToRecord: ApartmentData = apiApartment as unknown as ApartmentData;
+        const matchingBase = mockBaseApartments.find((a) => a.id === id);
+        const aptToRecord: ApartmentData = matchingBase || {
+          id: id,
+          title: "Beautiful Apartment in Jerusalem",
+          location: "Rehavia, Jerusalem",
+          image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80",
+          price: 4500,
+          rating: 4.9,
+          reviews: 128,
+          beds: 3,
+          baths: 2,
+          guests: 6,
+          isSwapAvailable: true,
+          verified: true,
+          availabilityStatus: "available",
+        };
+
         const existingStr = localStorage.getItem("recently_viewed_apartments");
         let existingList: ApartmentData[] = existingStr ? JSON.parse(existingStr) : [];
         existingList = existingList.filter((item) => item.id !== aptToRecord.id);
@@ -624,14 +286,34 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
         console.error("Failed to update recently viewed apartments:", err);
       }
     }
-  }, [id, isAuthChecked, apiApartment, isAptLoading]);
+  }, [id, isAuthChecked]);
 
   const { isSaved: checkIsSaved, toggleFavorite } = useFavorites();
   const isSaved = checkIsSaved(id);
 
   const hasUserListing = typeof window !== 'undefined' && localStorage.getItem("hasUserListing") === "true";
 
-  const defaultAmenitiesList = [
+  if (!isAuthChecked) {
+    return (
+      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex flex-col items-center justify-center p-4">
+        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 max-w-md w-full text-center shadow-xl">
+          <div className="w-12 h-12 border-4 border-[#4c55a4] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-2">Login Required</h3>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
+            You must be logged in to view apartment details. Redirecting to login page...
+          </p>
+          <a 
+            href={`/login?redirect=${encodeURIComponent(`/apartments/${id}${isSwapMode ? '?mode=swap' : ''}`)}`} 
+            className="inline-block px-6 py-2.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white text-xs font-bold rounded-xl shadow-md transition-colors"
+          >
+            Click here if not redirected
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  const amenitiesList = [
     { icon: Wifi, label: "Fast High-Speed WiFi" },
     { icon: Tent, label: "Private Balcony View" },
     { icon: Monitor, label: "Dedicated Workspace" },
@@ -642,216 +324,30 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
     { icon: Car, label: "Free Parking on Premises" },
     { icon: WashingMachine, label: "Washer & Dryer" },
   ];
-
-  const getAmenityIcon = (name: string) => {
-    const lower = name.toLowerCase();
-    if (lower.includes("wifi") || lower.includes("internet")) return Wifi;
-    if (lower.includes("balcony") || lower.includes("sukkah") || lower.includes("terrace")) return Tent;
-    if (lower.includes("kitchen") || lower.includes("kosher") || lower.includes("cook")) return ChefHat;
-    if (lower.includes("coffee") || lower.includes("urn") || lower.includes("tea")) return Coffee;
-    if (lower.includes("tv") || lower.includes("netflix") || lower.includes("screen")) return Tv;
-    if (lower.includes("air") || lower.includes("ac") || lower.includes("condition")) return Snowflake;
-    if (lower.includes("park") || lower.includes("car") || lower.includes("garage")) return Car;
-    if (lower.includes("wash") || lower.includes("laundry") || lower.includes("dryer")) return WashingMachine;
-    if (lower.includes("linen") || lower.includes("towel") || lower.includes("bed")) return BedDouble;
-    if (lower.includes("bath") || lower.includes("tub")) return Bath;
-    if (lower.includes("clock") || lower.includes("shabbos")) return Sparkles;
-    if (lower.includes("desk") || lower.includes("work")) return Monitor;
-    return Sparkles;
-  };
-
-  const amenitiesList = (apiApartment?.amenities && apiApartment.amenities.length > 0)
-    ? apiApartment.amenities.map((name) => ({ icon: getAmenityIcon(name), label: name }))
-    : defaultAmenitiesList;
   
   const displayedAmenities = showAllAmenities ? amenitiesList : amenitiesList.slice(0, 6);
 
-  // Dynamic Logic: Determine availability based on API data and metadata
+  // Dynamic Logic: Determine availability based on ID and apartment metadata
+  const baseId = id ? id.split("-")[0] : "1";
+  const targetApartment = mockBaseApartments.find((a) => a.id === id || a.id === baseId) || similarApartments.find((a) => a.id === id);
+  const isApartmentAvailable = targetApartment ? targetApartment.isAvailable !== false : (id !== "2" && id !== "4" && id !== "6" && id !== "rent-demo-1" && id !== "rent-demo-3" && id !== "swap-demo-1" && id !== "swap-demo-3");
+  const isAcceptingRequests = targetApartment ? targetApartment.acceptRequestsWhenUnavailable : (id === "2" || id === "rent-demo-1" || id === "swap-demo-1");
+  const availableDates = mockAvailableDates;
 
-  const isAvailableForNextWeekend =
-    !apiApartment?.unavailable &&
-    apiApartment?.upcomingAvailability?.isAvailableNextWeekend === true;
-
-  const isApartmentAvailable = useMemo(() => {
-    if (apiApartment) {
-      const anyApt = apiApartment as any;
-      if (anyApt.unavailable !== undefined) {
-        return !anyApt.unavailable;
-      }
-      if (apiApartment.upcomingAvailability?.isAvailableNextWeekend !== undefined && apiApartment.upcomingAvailability?.isAvailableNextWeekend !== null) {
-        return Boolean(apiApartment.upcomingAvailability.isAvailableNextWeekend);
-      }
-      if (anyApt.availabilityStatus) {
-        return anyApt.availabilityStatus === "available";
-      }
-      if (anyApt.isAvailable !== undefined) {
-        return Boolean(anyApt.isAvailable);
-      }
-      if (apiApartment.status === "CONFIRMED" || (apiApartment as any).isListingActive) {
-        return true;
-      }
-      return true;
-    }
-    return false;
-  }, [apiApartment, id]);
-
-  const isSwapAvailableForApt = apiApartment ? (apiApartment as any).isSwapAvailable !== false : true;
-
-  const isAcceptingRequests = useMemo(() => {
-    if (apiApartment) {
-      const anyApt = apiApartment as any;
-      if (anyApt.receiveRequestWhenUnavailable !== undefined) {
-        return Boolean(anyApt.receiveRequestWhenUnavailable);
-      }
-      if (apiApartment.upcomingAvailability?.canMakeOffer !== undefined && apiApartment.upcomingAvailability?.canMakeOffer !== null) {
-        return Boolean(apiApartment.upcomingAvailability.canMakeOffer);
-      }
-      if (anyApt.availabilityStatus) {
-        return anyApt.availabilityStatus === "unavailable_upcoming";
-      }
-      if (anyApt.acceptRequestsWhenUnavailable !== undefined) {
-        return Boolean(anyApt.acceptRequestsWhenUnavailable);
-      }
-      return true;
-    }
-    return true;
-  }, [apiApartment, id]);
-
-  // Derived available dates from API availabilities
-  const availableDates = useMemo<AvailableDateItem[]>(() => {
-    if (apiApartment?.availabilities && Array.isArray(apiApartment.availabilities) && apiApartment.availabilities.length > 0) {
-      return apiApartment.availabilities.map((item: any, idx: number) => {
-        let dateStr = "Upcoming Shabbat";
-        if (item.weekend?.date) {
-          try {
-            dateStr = new Date(item.weekend.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-          } catch {
-            dateStr = String(item.weekend.date);
-          }
-        }
-        return {
-          id: item.id || idx + 1,
-          date: dateStr,
-          day: "Fri - Sat",
-          reason: item.weekend?.title ? `Shabbos ${item.weekend.title}` : (item.isSpecial ? "Special Shabbat Rate" : "Available Shabbat"),
-          isSpecial: Boolean(item.isSpecial),
-          specialPrice: item.specialPrice ? `₪${item.specialPrice}` : null,
-        };
-      });
-    }
-    // Fallback: If apartment is available, generate upcoming Shabbatot
-    if (isApartmentAvailable) {
-      return SHABBATOT.slice(6, 12).map((shabbat, idx) => ({
-        id: idx + 1,
-        date: `Shabbat ${shabbat.date}`,
-        day: "Fri - Sat",
-        reason: `Shabbos Parshat ${shabbat.name}`,
-        isSpecial: false,
-        specialPrice: null,
-      }));
-    }
-    return mockAvailableDates;
-  }, [apiApartment?.availabilities, isApartmentAvailable]);
-
-  // Display Fields (API with fallback)
-  const displayTitle = apiApartment?.title || "Apartment Details";
-  const displayCity = apiApartment?.city || "";
-  const displayNeighborhood = apiApartment?.neighborhood || "";
-  const displayStreet = apiApartment?.street1 || "";
-  const displayPrice = apiApartment?.pricePerShabbat ? `₪${apiApartment.pricePerShabbat}` : "";
-  const displayBeds = apiApartment?.bedrooms ?? 0;
-  const displayBaths = apiApartment?.bathrooms ?? 0;
-  const displayGuests = apiApartment?.maxGuest ?? 0;
-  const displayCode = apiApartment?.propertyId || (id ? `APT-${id}` : "");
-  const displayDescription = apiApartment?.description || "";
-  const ownerPhone = apiApartment?.user?.phone || (apiApartment as any)?.phoneNumber || "972541234567";
-  const ownerWhatsApp = apiApartment?.whatsApp || apiApartment?.user?.phone || (apiApartment as any)?.phoneNumber || "972541234567";
-  const isPhoneEnabled = (apiApartment as any)?.phone !== false;
-  const isWhatsAppEnabled = (apiApartment as any)?.whatsapp === true || (apiApartment as any)?.whatsApp === true;
-  const isEmailEnabled = (apiApartment as any)?.email === true;
-
-  // Submit Offer
+  // Mock Form Submit
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!id) return;
-    submitOfferMutation(
-      {
-        apartmentId: id,
-        offerPrice: Number(offerPriceInput),
-        message: offerMessageInput,
-        shabbosId: selectedDate || undefined,
-      },
-      {
-        onSuccess: () => {
-          setIsModalOpen(false);
-          toast.success("Offer sent successfully!");
-          setOfferPriceInput("");
-          setOfferMessageInput("");
-        },
-        onError: (err: any) => {
-          toast.error(err?.response?.data?.message || "Failed to send offer.");
-        },
-      }
-    );
+    setIsModalOpen(false);
+    alert("Message sent successfully!"); // Simulate success
   };
 
   const toggleSaveApartment = () => {
-    if (!isLoggedIn) {
-      setIsLoginPopupOpen(true);
-      return;
-    }
     toggleFavorite({
-      id: apiApartment?.id || id,
-      title: displayTitle,
-      image: apiImages[0] || activeImage,
-      price: apiApartment?.pricePerShabbat ?? 0,
-      city: displayCity,
-      location: `${displayNeighborhood}, ${displayCity}`,
-      beds: Number(displayBeds),
-      baths: Number(displayBaths),
-      guests: Number(displayGuests),
+      id,
+      title: targetApartment?.title || "Apartment",
+      image: targetApartment?.image || activeImage,
     });
   };
-
-  // Auth check blocking screen removed - page is public
-
-  if (isAptLoading) {
-    return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 font-sans pb-20 relative">
-        <MainNavbar />
-        <div className="container mx-auto px-4 py-8">
-          <div className="animate-pulse">
-            <div className="h-6 bg-zinc-200 dark:bg-zinc-800 rounded w-1/4 mb-4"></div>
-            <div className="h-10 bg-zinc-200 dark:bg-zinc-800 rounded w-1/2 mb-4"></div>
-            <div className="h-20 bg-zinc-200 dark:bg-zinc-800 rounded w-full mb-8"></div>
-            <div className="w-full h-[400px] md:h-[500px] bg-zinc-200 dark:bg-zinc-800 rounded-3xl mt-8"></div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-8">
-              <div className="md:col-span-2 space-y-4">
-                <div className="h-8 bg-zinc-200 dark:bg-zinc-800 rounded w-1/2"></div>
-                <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-full"></div>
-                <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-full"></div>
-                <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-3/4"></div>
-              </div>
-              <div className="md:col-span-1 h-64 bg-zinc-200 dark:bg-zinc-800 rounded-3xl"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!apiApartment) {
-    return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 font-sans flex flex-col items-center justify-center p-4">
-        <MainNavbar />
-        <div className="text-center mt-20">
-          <h2 className="text-3xl font-bold mb-4">Apartment Not Found</h2>
-          <p className="text-zinc-500 mb-8">The apartment you are looking for does not exist or has been removed.</p>
-          <button onClick={() => router.back()} className="px-6 py-2.5 bg-[#4c55a4] text-white rounded-xl">Go Back</button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 font-sans pb-20 relative">
@@ -864,34 +360,34 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
              <div>
                <div className="flex items-center gap-2 mb-2">
                  <span className="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold text-xs rounded-md border border-blue-200 dark:border-blue-800/50">
-                   {displayCode}
+                   {t("apartment_details.apartment_id")}{id}
                  </span>
                  <span className="px-2.5 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-bold text-xs rounded-md border border-green-200 dark:border-green-800/50 flex items-center gap-1">
                    <ShieldCheck className="w-3.5 h-3.5" /> {t("apartment_details.verified_listing")}
                  </span>
                </div>
                <h1 className="text-3xl md:text-4xl font-extrabold text-zinc-900 dark:text-white mb-2">
-                 {displayTitle}
+                 {targetApartment?.title || "Beautiful Apartment in Jerusalem"}
                </h1>
                {/* Location Details with explicit labels */}
                <div className="mt-3 p-3.5 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-zinc-200 dark:border-zinc-800 text-xs space-y-1 inline-block min-w-[280px]">
                  <div className="flex items-center gap-1.5 text-zinc-900 dark:text-white font-bold text-sm">
                    <MapPin className="w-4 h-4 text-[#4c55a4] shrink-0" />
                    <span className="text-zinc-500 dark:text-zinc-400 font-semibold">City:</span>
-                   <span className="font-extrabold text-[#4c55a4] dark:text-indigo-400">{displayCity}</span>
+                   <span className="font-extrabold text-[#4c55a4] dark:text-indigo-400">{targetApartment?.city || "Jerusalem"}</span>
                  </div>
                  <div className="pl-5 flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 font-medium">
                    <span className="text-zinc-400 dark:text-zinc-500 font-semibold">Neighborhood:</span>
-                   <span className="font-bold text-zinc-900 dark:text-zinc-100">{displayNeighborhood}</span>
+                   <span className="font-bold text-zinc-900 dark:text-zinc-100">{targetApartment?.neighborhood || "Rehavia"}</span>
                  </div>
                  <div className="pl-5 flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 font-medium">
                    <span className="text-zinc-400 dark:text-zinc-500 font-semibold">Street Name:</span>
-                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">{displayStreet}</span>
+                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">{targetApartment?.street || "Ramban Street"}</span>
                  </div>
-                 {(apiApartment as any)?.houseNumber && (
+                 {(targetApartment?.houseNumber || baseId === "1") && (
                    <div className="pl-5 flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 font-medium">
                      <span className="text-zinc-400 dark:text-zinc-500 font-semibold">House Number:</span>
-                     <span className="font-extrabold text-zinc-900 dark:text-zinc-100">{(apiApartment as any)?.houseNumber}</span>
+                     <span className="font-extrabold text-zinc-900 dark:text-zinc-100">{targetApartment?.houseNumber || "14"}</span>
                    </div>
                  )}
                </div>
@@ -932,7 +428,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
               </div>
               {/* Thumbnail Row */}
               <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
-                {currentGalleryImages.map((img, index) => (
+                {galleryImages.map((img, index) => (
                   <button 
                     key={index}
                     onClick={() => setActiveImage(img)}
@@ -948,7 +444,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
             <div className="bg-white dark:bg-zinc-900 rounded-3xl p-6 md:p-8 border border-zinc-200 dark:border-zinc-800 shadow-sm">
                 <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
                   <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">{t("apartment_details.about_home")}</h2>
-                  {!isSwapMode && <span className="text-3xl font-black text-zinc-900 dark:text-white">{displayPrice}</span>}
+                  {!isSwapMode && <span className="text-3xl font-black text-zinc-900 dark:text-white">₪4500</span>}
                 </div>
                 
                 {/* Basic Info */}
@@ -956,55 +452,85 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                   <div className="flex flex-wrap items-center gap-6">
                     <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300 font-medium">
                       <BedDouble className="w-5 h-5 text-[#4c55a4] dark:text-[#6b75c8]" />
-                      {displayBeds} {t("apartment_details.beds")}
+                      4 {t("apartment_details.beds")}
                     </div>
                     <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300 font-medium">
                       <DoorOpen className="w-5 h-5 text-[#4c55a4] dark:text-[#6b75c8]" />
-                      {displayBaths} {t("apartment_details.baths")}
+                      3 {t("apartment_details.baths")}
                     </div>
                     <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300 font-medium">
                       <Users className="w-5 h-5 text-[#4c55a4] dark:text-[#6b75c8]" />
-                      {t("apartment_details.up_to")} {displayGuests} {t("apartment_details.guests")}
+                      {t("apartment_details.up_to")} 8 {t("apartment_details.guests")}
                     </div>
                   </div>
                   <div className="flex-shrink-0 flex flex-col sm:flex-row items-center gap-3">
-                    {isAvailableForNextWeekend ? (
-                      <div className="w-full sm:w-auto mt-4 space-y-3">
+                    {isApartmentAvailable ? (
+                      <>
                         <button 
-                          onClick={() => setIsDatesModalOpen(true)}
-                          className="w-full px-4 py-3 bg-zinc-900 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 rounded-xl font-bold transition-all shadow-md text-sm flex items-center justify-center whitespace-nowrap"
+                          disabled
+                          className={`w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-sm border cursor-default bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20`}
                         >
-                          View all available dates
+                           {t("apartment_details.available_upcoming")}
                         </button>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col gap-2 w-full sm:w-auto mt-4 space-y-3">
-                        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm font-medium text-amber-900">
+
+                        {isSwapMode && (
+                          <button 
+                            onClick={() => setIsSwapModalOpen(true)}
+                            className="w-full sm:w-auto px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition-all shadow-md shadow-amber-500/20 text-sm flex items-center justify-center gap-2"
+                          >
+                             <ArrowRightLeft className="w-4 h-4" /> {t("apartment_details.swap_now")}
+                          </button>
+                        )}
+                      </>
+                    ) : isAcceptingRequests ? (
+                      <div className="flex flex-col gap-2 w-full sm:w-auto">
+                        <button 
+                          disabled
+                          className="w-full px-6 py-2.5 rounded-xl font-bold text-sm border cursor-default bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20"
+                        >
                           Unavailable for upcoming weekend
-                        </div>
-                        
-                        <div className="flex gap-2">
+                        </button>
+                        <div className="flex flex-col sm:flex-row gap-2">
                           <button 
                             onClick={() => setIsDatesModalOpen(true)}
-                            className="flex-1 px-4 py-3 bg-zinc-900 dark:bg-white hover:bg-zinc-800 text-white dark:text-zinc-900 rounded-xl font-bold text-sm flex items-center justify-center whitespace-nowrap"
+                            className="w-full sm:w-auto px-6 py-2.5 bg-zinc-900 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 rounded-xl font-bold transition-all shadow-md shadow-zinc-900/20 text-sm flex items-center justify-center whitespace-nowrap"
                           >
                             View all available dates
                           </button>
                           <button 
-                            onClick={() => isLoggedIn ? setIsModalOpen(true) : setIsLoginPopupOpen(true)}
-                            className="flex-1 px-4 py-3 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-bold text-sm flex items-center justify-center whitespace-nowrap"
+                            onClick={() => setIsUnavailableModalOpen(true)}
+                            className="w-full sm:w-auto px-6 py-2.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-bold transition-all shadow-md shadow-[#4c55a4]/20 text-sm flex items-center justify-center whitespace-nowrap"
                           >
                             I'm interested
                           </button>
                         </div>
-                        
-                        <div className="flex gap-2 mt-1">
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-2 w-full sm:w-auto">
+                        <button 
+                          disabled
+                          className="w-full px-6 py-2.5 rounded-xl font-bold text-sm border cursor-default bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-200 dark:border-red-500/20"
+                        >
+                          Unavailable
+                        </button>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <div className="relative inline-flex h-11 w-full sm:w-auto overflow-hidden rounded-xl p-[2px] focus:outline-none group">
+                            <span className="absolute inset-[-1000%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#e4e4e7_0%,#4c55a4_33%,#8b5cf6_66%,#e4e4e7_100%)] dark:bg-[conic-gradient(from_90deg_at_50%_50%,#27272a_0%,#818cf8_33%,#a78bfa_66%,#27272a_100%)] opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
+                            <button 
+                              onClick={() => {
+                                setIsNotifySuccessModalOpen(true);
+                                setTimeout(() => setIsNotifySuccessModalOpen(false), 3000);
+                              }}
+                              className="inline-flex h-full w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-white dark:bg-zinc-900 px-6 py-2.5 text-sm font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 backdrop-blur-3xl transition-all shadow-md shadow-zinc-900/10 whitespace-nowrap"
+                            >
+                              Notify me when available
+                            </button>
+                          </div>
                           <button 
-                            onClick={() => isLoggedIn ? handleNotifyMe() : setIsLoginPopupOpen(true)}
-                            disabled={isSendingNotify || isNotified}
-                            className="w-full px-4 py-2.5 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl font-bold text-sm disabled:opacity-50 text-zinc-900 dark:text-white"
+                            onClick={() => setIsModalOpen(true)}
+                            className="w-full sm:w-auto px-6 py-2.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-bold transition-all shadow-md shadow-[#4c55a4]/20 text-sm flex items-center justify-center whitespace-nowrap"
                           >
-                            {isNotified ? "Notified" : "Notify Me"}
+                            Send request or offer
                           </button>
                         </div>
                       </div>
@@ -1021,27 +547,27 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     <div className="p-2.5 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-100 dark:border-zinc-800">
                       <span className="block text-zinc-400 dark:text-zinc-500 font-semibold mb-0.5">City</span>
-                      <span className="font-extrabold text-[#4c55a4] dark:text-indigo-400 text-sm">{displayCity}</span>
+                      <span className="font-extrabold text-[#4c55a4] dark:text-indigo-400 text-sm">{targetApartment?.city || "Jerusalem"}</span>
                     </div>
                     <div className="p-2.5 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-100 dark:border-zinc-800">
                       <span className="block text-zinc-400 dark:text-zinc-500 font-semibold mb-0.5">Neighborhood</span>
-                      <span className="font-bold text-zinc-900 dark:text-zinc-100 text-sm">{displayNeighborhood}</span>
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100 text-sm">{targetApartment?.neighborhood || "Rehavia"}</span>
                     </div>
                     <div className="p-2.5 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-100 dark:border-zinc-800">
                       <span className="block text-zinc-400 dark:text-zinc-500 font-semibold mb-0.5">Street Name</span>
-                      <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm">{displayStreet}</span>
+                      <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm">{targetApartment?.street || "Ramban Street"}</span>
                     </div>
-                    {((apiApartment as any)?.houseNumber) && (
+                    {(targetApartment?.houseNumber || baseId === "1") && (
                       <div className="p-2.5 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-100 dark:border-zinc-800">
                         <span className="block text-zinc-400 dark:text-zinc-500 font-semibold mb-0.5">House Number</span>
-                        <span className="font-extrabold text-zinc-900 dark:text-zinc-100 text-sm">{(apiApartment as any)?.houseNumber}</span>
+                        <span className="font-extrabold text-zinc-900 dark:text-zinc-100 text-sm">{targetApartment?.houseNumber || "14"}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
-                <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed text-lg mb-8 whitespace-pre-line">
-                   {displayDescription}
+                <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed text-lg mb-8">
+                   Experience the perfect Shabbos in this beautifully appointed apartment. Centrally located with easy access to shuls and kosher dining. The apartment features a fully equipped kosher kitchen with double sinks, a spacious dining area that comfortably seats your whole family, and comfortable beds with premium linens.
                 </p>
 
                 <h3 className="text-xl font-bold mb-4 text-zinc-900 dark:text-white">{t("apartment_details.what_offers")}</h3>
@@ -1087,29 +613,17 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                    </p>
                 </div>
                 {isApartmentAvailable ? (
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button 
-                       onClick={() => isLoggedIn ? setIsLandlordModalOpen(true) : setIsLoginPopupOpen(true)}
-                       className="px-8 py-3.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center gap-2 whitespace-nowrap active:scale-95"
-                    >
-                       <Phone className="w-4 h-4" />
-                       {t("apartment_details.contact_landlord")}
-                    </button>
-                    {(isSwapMode || isSwapAvailableForApt) && (
-                      <button 
-                        onClick={() => isLoggedIn ? handleProposeSwapFromDetails() : setIsLoginPopupOpen(true)}
-                        disabled={isSendingSwapRequest}
-                        className="px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap active:scale-95 disabled:opacity-50"
-                      >
-                        <ArrowRightLeft className="w-4 h-4" />
-                        {isSendingSwapRequest ? "Sending..." : "Propose Swap"}
-                      </button>
-                    )}
-                  </div>
+                  <button 
+                     onClick={() => setIsLandlordModalOpen(true)}
+                     className="px-8 py-3.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center gap-2 whitespace-nowrap active:scale-95"
+                  >
+                     <Phone className="w-4 h-4" />
+                     {t("apartment_details.contact_landlord")}
+                  </button>
                 ) : isAcceptingRequests ? (
                   <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto mt-4 sm:mt-0">
                     <button 
-                       onClick={() => isLoggedIn ? setIsModalOpen(true) : setIsLoginPopupOpen(true)}
+                       onClick={() => setIsUnavailableModalOpen(true)}
                        className="px-6 py-3.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center whitespace-nowrap active:scale-95"
                     >
                        I'm interested
@@ -1118,7 +632,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                 ) : (
                   <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto mt-4 sm:mt-0">
                     <button 
-                       onClick={() => isLoggedIn ? setIsModalOpen(true) : setIsLoginPopupOpen(true)}
+                       onClick={() => setIsModalOpen(true)}
                        className="px-6 py-3.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center whitespace-nowrap active:scale-95"
                     >
                        Send request or offer
@@ -1135,21 +649,12 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                 </div>
 
                 {/* Interactive Walking Distance Calculator Card */}
-                {/* Interactive Walking Distance Calculator Card */}
                 {(() => {
-                  const fallbackCoords = getCoordinatesForAddress(destInput || "Jerusalem");
-                  const aptLat = apiApartment?.lat || apiApartment?.marker?.lat || 31.7745;
-                  const aptLng = apiApartment?.lng || apiApartment?.marker?.lng || 35.2150;
-                  
-                  let displayWalkingMins = walkingMinsText;
-                  let displayDistanceKm = distanceKmText;
-                  
-                  if (!displayWalkingMins) {
-                     const km = calculateDistanceKm(fallbackCoords.lat, fallbackCoords.lng, aptLat, aptLng);
-                     const mins = Math.max(2, Math.round(km * 13.33));
-                     displayDistanceKm = `${km} km`;
-                     displayWalkingMins = `${mins} mins`;
-                  }
+                  const targetCoords = getCoordinatesForAddress(destInput || "Jerusalem");
+                  const aptLat = 31.7745;
+                  const aptLng = 35.2150;
+                  const walkingMins = calculateWalkingMinutes(targetCoords.lat, targetCoords.lng, aptLat, aptLng);
+                  const distanceKm = calculateDistanceKm(targetCoords.lat, targetCoords.lng, aptLat, aptLng);
 
                   return (
                     <div className="bg-gradient-to-r from-indigo-50/80 via-blue-50/50 to-indigo-50/80 dark:from-zinc-800/80 dark:to-zinc-800/50 p-5 rounded-2xl border border-indigo-100 dark:border-zinc-700/80 mb-6 shadow-sm">
@@ -1160,43 +665,17 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                         Enter your target destination (e.g. Shul, Kotel, Great Synagogue, Rehavia) to calculate walking time:
                       </p>
                       
-                      <div ref={targetContainerRef} className="relative mb-4">
+                      <div className="relative mb-4">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                           <MapPin className="h-4 w-4 text-[#4c55a4]" />
                         </div>
                         <input 
                           type="text" 
                           value={destInput}
-                          onChange={(e) => handleTargetSearch(e.target.value)}
+                          onChange={(e) => setDestInput(e.target.value)}
                           placeholder="e.g. Kotel, Great Synagogue, Rehavia..."
                           className="w-full pl-9 pr-4 py-2.5 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl text-sm font-semibold text-zinc-900 dark:text-white placeholder-zinc-400 outline-none focus:ring-2 focus:ring-[#4c55a4] transition-all shadow-sm"
                         />
-                        {isTargetDropdownOpen && (targetSuggestions.length > 0 || isTargetLoading) && (
-                          <div className="absolute z-10 w-full mt-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg max-h-60 overflow-y-auto">
-                            {isTargetLoading ? (
-                              <div className="p-4 text-center text-zinc-500 text-sm">Loading suggestions...</div>
-                            ) : (
-                              <ul className="py-2">
-                                {targetSuggestions.map((place, idx) => (
-                                  <li 
-                                    key={idx}
-                                    onClick={() => handleSelectTargetPlace(place)}
-                                    className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 cursor-pointer transition-colors"
-                                  >
-                                    <div className="text-sm font-bold text-zinc-900 dark:text-white">
-                                      {place.structured_formatting?.main_text || place.description}
-                                    </div>
-                                    {place.structured_formatting?.secondary_text && (
-                                      <div className="text-xs text-zinc-500">
-                                        {place.structured_formatting.secondary_text}
-                                      </div>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                        )}
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-indigo-100 dark:border-zinc-700/60">
@@ -1206,7 +685,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                           </div>
                           <div>
                             <span className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Walking Time</span>
-                            <span className="text-base font-black text-[#4c55a4] dark:text-indigo-400">🚶 {displayWalkingMins}</span>
+                            <span className="text-base font-black text-[#4c55a4] dark:text-indigo-400">🚶 {walkingMins} Minutes</span>
                           </div>
                         </div>
 
@@ -1216,7 +695,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                           </div>
                           <div>
                             <span className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Distance</span>
-                            <span className="text-base font-black text-zinc-900 dark:text-white">📍 {displayDistanceKm}</span>
+                            <span className="text-base font-black text-zinc-900 dark:text-white">📍 {distanceKm} km</span>
                           </div>
                         </div>
                       </div>
@@ -1225,15 +704,17 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                 })()}
 
                 <div className="w-full h-[350px] bg-zinc-200 dark:bg-zinc-800 rounded-2xl overflow-hidden relative border border-zinc-200 dark:border-zinc-700">
-                  {/* The dynamic Google Map will mount here - isolated from React children */}
-                  <div ref={mapContainerRef} className="absolute inset-0" />
-                  
-                  {!isMapLoaded && (
-                     <div className="absolute inset-0 flex flex-col items-center justify-center text-zinc-500 gap-2 bg-zinc-200 dark:bg-zinc-800 z-10 pointer-events-none">
-                       <MapPin className="w-8 h-8 animate-bounce text-[#4c55a4]" />
-                       <span className="text-sm font-semibold">Loading Map...</span>
-                     </div>
-                  )}
+                    <iframe 
+                      width="100%" 
+                      height="100%" 
+                      frameBorder="0" 
+                      scrolling="no" 
+                      marginHeight={0} 
+                      marginWidth={0} 
+                      src="https://maps.google.com/maps?width=100%25&amp;height=100%25&amp;hl=en&amp;q=Rehavia,%20Jerusalem+(Rehavia,%20Jerusalem)&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"
+                      className="w-full h-full grayscale-[20%] contrast-[1.1] dark:invert-[90%] dark:hue-rotate-180"
+                      title="Apartment Location"
+                    />
                 </div>
             </div>
 
@@ -1273,7 +754,19 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
          </div>
       </div>
 
-
+      {/* Similar Luxury Stays Section */}
+      <div className="border-t border-zinc-200 dark:border-zinc-800 mt-8 pt-16 bg-[#fafafa] dark:bg-zinc-950">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight mb-8">
+            {t("apartment_details.similar_stays")}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {similarApartments.map(apt => (
+              <ApartmentCard key={apt.id} apartment={apt} />
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Contact Modal */}
       {isModalOpen && (
@@ -1295,7 +788,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
             {/* Modal Body */}
             <div className="p-6">
               <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
-                You are contacting <span className="font-bold text-zinc-900 dark:text-white">{displayTitle}</span>. Fill out the details below.
+                You are contacting <span className="font-bold text-zinc-900 dark:text-white">Beautiful Apartment in Jerusalem</span>. Fill out the details below.
               </p>
               
               <form onSubmit={handleContactSubmit} className="space-y-4">
@@ -1339,7 +832,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                 {/* Original Price Display */}
                 <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 flex justify-between items-center">
                   <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">Apartment Original Price</span>
-                  <span className="font-extrabold text-[#4c55a4] dark:text-indigo-400 text-lg">{displayPrice}</span>
+                  <span className="font-extrabold text-[#4c55a4] dark:text-indigo-400 text-lg">₪{targetApartment?.price || 4500}</span>
                 </div>
 
                 {/* Offer Price Input Field */}
@@ -1353,8 +846,6 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                       required
                       type="number" 
                       placeholder="Enter your offer"
-                      value={offerPriceInput}
-                      onChange={(e) => setOfferPriceInput(e.target.value)}
                       className="w-full pl-9 pr-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#4c55a4]/50 transition-all font-semibold" 
                     />
                   </div>
@@ -1363,12 +854,12 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                 {/* Message Field */}
                 <div>
                   <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">{t("apartment_details.message")}</label>
-                  <textarea required rows={4} placeholder="Hello, I am interested in this property for..." value={offerMessageInput} onChange={(e) => setOfferMessageInput(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#4c55a4]/50 transition-all resize-none"></textarea>
+                  <textarea required rows={4} placeholder="Hello, I am interested in this property for..." className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#4c55a4]/50 transition-all resize-none"></textarea>
                 </div>
                 
                 <div className="pt-2">
-                  <button type="submit" disabled={isSendingOffer} className="w-full py-3.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-bold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center gap-2 disabled:opacity-50">
-                    {isSendingOffer ? "Sending..." : t("apartment_details.send_message")}
+                  <button type="submit" className="w-full py-3.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-bold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center gap-2">
+                    {t("apartment_details.send_message")}
                   </button>
                 </div>
               </form>
@@ -1404,13 +895,9 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
               <div className="space-y-3">
                 {availableDates.map(date => (
                   <div key={date.id} className="p-4 border border-zinc-200 dark:border-zinc-700 rounded-2xl hover:border-[#4c55a4] hover:bg-blue-50/50 dark:hover:bg-[#4c55a4]/10 transition-colors cursor-pointer group flex flex-col justify-between">
-                    <div className="flex justify-between items-start mb-1.5">
+                    <div className="flex justify-between items-start mb-2">
                       <span className="font-bold text-lg text-zinc-900 dark:text-white group-hover:text-[#4c55a4]">{date.date}</span>
-                      {date.specialPrice && (
-                        <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/40 px-2.5 py-1 rounded-md">
-                          {date.specialPrice}
-                        </span>
-                      )}
+                      <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md">{date.day}</span>
                     </div>
                     <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{date.reason}</p>
                   </div>
@@ -1451,11 +938,11 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
               <div className="bg-zinc-50 dark:bg-zinc-800/50 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-between">
                  <div>
                    <p className="text-xs text-zinc-500 font-bold uppercase tracking-wider mb-0.5">{t("apartment_details.apartment_code")}</p>
-                   <p className="text-lg font-black text-[#4c55a4] dark:text-[#8892eb] tracking-wide">{displayCode}</p>
+                   <p className="text-lg font-black text-[#4c55a4] dark:text-[#8892eb] tracking-wide">APT-{id}</p>
                  </div>
                  <button 
                    onClick={() => {
-                     navigator.clipboard.writeText(displayCode);
+                     navigator.clipboard.writeText(`APT-${id}`);
                      setIsCopied(true);
                      setTimeout(() => setIsCopied(false), 2000);
                    }} 
@@ -1484,41 +971,33 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                  <p className="text-xs font-extrabold text-zinc-500 uppercase tracking-wider mb-2.5">DIRECT OWNER CONTACT</p>
                  
                  {/* Row 1: Call Owner & WhatsApp Owner in SAME ROW */}
-                 {(isPhoneEnabled || isWhatsAppEnabled) && (
-                   <div className={`grid ${isPhoneEnabled && isWhatsAppEnabled ? 'grid-cols-2' : 'grid-cols-1'} gap-3 mb-3`}>
-                      {isPhoneEnabled && (
-                        <a 
-                          href={getTelLink(ownerPhone)}
-                          onClick={() => setHasContactedOwner(true)}
-                          className="w-full py-3 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.98]"
-                        >
-                          <Phone className="w-4 h-4" /> Call Owner
-                        </a>
-                      )}
-                      {isWhatsAppEnabled && (
-                        <a 
-                          href={getWhatsAppLink(ownerWhatsApp)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setHasContactedOwner(true)}
-                          className="w-full py-3 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#25D366]/20 flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.98]"
-                        >
-                          <MessageCircle className="w-4 h-4" /> WhatsApp Owner
-                        </a>
-                      )}
-                   </div>
-                 )}
+                 <div className="grid grid-cols-2 gap-3 mb-3">
+                    <a 
+                      href={getTelLink("972541234567")}
+                      onClick={() => setHasContactedOwner(true)}
+                      className="w-full py-3 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.98]"
+                    >
+                      <Phone className="w-4 h-4" /> Call Owner
+                    </a>
+                    <a 
+                      href={getWhatsAppLink("972541234567")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setHasContactedOwner(true)}
+                      className="w-full py-3 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#25D366]/20 flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.98]"
+                    >
+                      <MessageCircle className="w-4 h-4" /> WhatsApp Owner
+                    </a>
+                 </div>
 
                  {/* Row 2: Contact Owner by Email in Next Row */}
-                 {isEmailEnabled && (
-                   <a 
-                     href={`mailto:${apiApartment?.user?.email || 'owner@shabbosrent.com'}?subject=Inquiry%20regarding%20Apartment%20${displayCode}`}
-                     onClick={() => setHasContactedOwner(true)}
-                     className="w-full py-3 bg-white dark:bg-zinc-900 hover:bg-[#4c55a4]/5 dark:hover:bg-indigo-500/10 text-[#4c55a4] dark:text-indigo-300 border-2 border-[#4c55a4] dark:border-indigo-500 rounded-xl font-extrabold transition-all shadow-sm flex items-center justify-center gap-2 text-sm active:scale-[0.98]"
-                   >
-                     <Mail className="w-4 h-4 text-[#4c55a4] dark:text-indigo-300" /> Contact Owner by Email
-                   </a>
-                 )}
+                 <a 
+                   href={`mailto:owner@shabbosrent.com?subject=Inquiry%20regarding%20Apartment%20APT-${id}`}
+                   onClick={() => setHasContactedOwner(true)}
+                   className="w-full py-3 bg-white dark:bg-zinc-900 hover:bg-[#4c55a4]/5 dark:hover:bg-indigo-500/10 text-[#4c55a4] dark:text-indigo-300 border-2 border-[#4c55a4] dark:border-indigo-500 rounded-xl font-extrabold transition-all shadow-sm flex items-center justify-center gap-2 text-sm active:scale-[0.98]"
+                 >
+                   <Mail className="w-4 h-4 text-[#4c55a4] dark:text-indigo-300" /> Contact Owner by Email
+                 </a>
               </div>
 
               {/* B1 — Renter Confirmation Section */}
@@ -1560,8 +1039,8 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
               Which Shabbos date did you agree on with the landlord?
             </p>
 
-            <div className="space-y-3 mb-6 max-h-60 overflow-y-auto">
-              {availableDates.map(d => (
+            <div className="space-y-3 mb-6">
+              {mockAvailableDates.map(d => (
                 <div
                   key={d.id}
                   onClick={() => setSelectedAgreedWeek(d.date)}
@@ -1650,14 +1129,14 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                 <MapPin className="w-3.5 h-3.5 text-[#4c55a4]" /> Full Apartment Address
               </p>
               <p className="text-sm font-bold text-zinc-900 dark:text-white">
-                {displayStreet}, {displayNeighborhood}, {displayCity}
+                Ramban St 14, Rehavia, Jerusalem, Israel
               </p>
             </div>
 
             {/* Waze Link Button */}
             <div className="space-y-2.5">
               <a
-                href={`https://waze.com/ul?q=${encodeURIComponent(`${displayStreet} ${displayNeighborhood} ${displayCity}`)}&navigate=yes`}
+                href="https://waze.com/ul?q=Ramban+St+14+Rehavia+Jerusalem&navigate=yes"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3.5 bg-[#33ccff] hover:bg-[#28b8e6] text-zinc-950 font-extrabold rounded-xl shadow-md shadow-[#33ccff]/20 flex items-center justify-center gap-2 text-sm transition-all active:scale-[0.98]"
@@ -1818,14 +1297,14 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
 
                   <div className="space-y-3">
                      <a 
-                       href={getTelLink(ownerPhone)}
+                       href={getTelLink("972541234567")}
                        onClick={() => setHasContactedOwner(true)}
                        className="w-full py-3 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-extrabold transition-all shadow-md shadow-[#4c55a4]/20 flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.98]"
                      >
                        <Phone className="w-4 h-4" /> Call Owner
                      </a>
                      <a 
-                       href={getWhatsAppLink(ownerWhatsApp)}
+                       href={getWhatsAppLink("972541234567")}
                        target="_blank"
                        rel="noopener noreferrer"
                        onClick={() => setHasContactedOwner(true)}
@@ -1834,7 +1313,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                        <MessageCircle className="w-4 h-4" /> WhatsApp Owner
                      </a>
                      <a 
-                       href={`mailto:${apiApartment?.user?.email || "owner@shabbosrent.com"}?subject=Swap%20Inquiry%20(SWP-8472)%20for%20Apartment%20${displayCode}`}
+                       href={`mailto:owner@shabbosrent.com?subject=Swap%20Inquiry%20(SWP-8472)%20for%20Apartment%20APT-${id}`}
                        className="w-full py-4 bg-white dark:bg-zinc-900 hover:bg-[#4c55a4]/5 dark:hover:bg-indigo-500/10 text-[#4c55a4] dark:text-indigo-300 border-2 border-[#4c55a4] dark:border-indigo-500 rounded-xl font-bold transition-all shadow-sm flex items-center justify-center gap-2 text-lg"
                      >
                        <Mail className="w-5 h-5 text-[#4c55a4] dark:text-indigo-300" /> Contact by Email
@@ -1924,11 +1403,11 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                   id: `offer-${Date.now()}`,
                   type: 'offer',
                   apartmentId: id,
-                  apartmentTitle: apiApartment?.title || "Apartment",
+                  apartmentTitle: targetApartment?.title || "Apartment",
                   userEmail: localStorage.getItem("userEmail") || "user@example.com",
                   date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
                   weekend: weekend,
-                  offerPrice: offerPrice || ((apiApartment as any)?.price?.toString() || apiApartment?.pricePerShabbat?.toString() || "690"),
+                  offerPrice: offerPrice || (targetApartment?.price?.toString() || "690"),
                   status: 'Pending'
                 });
                 localStorage.setItem("apartment_offers", JSON.stringify(requests));
@@ -1977,7 +1456,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
               <div>
                 <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Regular Price</label>
                 <div className="w-full px-5 py-4 rounded-2xl border-2 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 font-bold shadow-sm">
-                  {displayPrice} <span className="text-zinc-400 dark:text-zinc-500 font-medium">/ weekend</span>
+                  ₪{targetApartment?.price || "690"} <span className="text-zinc-400 dark:text-zinc-500 font-medium">/ weekend</span>
                 </div>
               </div>
 
@@ -2055,70 +1534,6 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
       )}
 
 
-      {/* Swap Success Modal */}
-      {isSwapSuccessModalOpen && (
-        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-3xl p-8 max-w-sm w-full border border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mb-6 text-amber-600 dark:text-amber-400 shadow-inner">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-            
-            <h3 className="text-2xl font-extrabold text-zinc-900 dark:text-white mb-3">
-              Swap Request Submitted
-            </h3>
-            
-            <p className="text-zinc-600 dark:text-zinc-400 mb-8 leading-relaxed">
-              Your exchange proposal has been sent! You will be notified when the host reviews your request.
-            </p>
-            
-            <button
-              onClick={() => setIsSwapSuccessModalOpen(false)}
-              className="w-full py-3.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white font-extrabold rounded-xl text-sm transition-all shadow-lg shadow-[#4c55a4]/20 active:scale-95"
-            >
-              Continue
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Login Required Popup */}
-      {isLoginPopupOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-zinc-200/80 dark:border-zinc-800 animate-in zoom-in-95 duration-200 text-center p-8 relative">
-            <button 
-              onClick={() => setIsLoginPopupOpen(false)}
-              className="absolute top-4 right-4 p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto mb-5 text-[#4c55a4]">
-              <LockKeyhole className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-zinc-900 dark:text-white mb-2">Login Required</h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
-              You must be logged in to contact the landlord and view further details. Please log in or create an account.
-            </p>
-            <button 
-              onClick={() => {
-                const currentPath = window.location.pathname + window.location.search;
-                router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
-              }}
-              className="w-full py-3.5 bg-[#4c55a4] hover:bg-[#3d4484] text-white rounded-xl font-bold shadow-md shadow-[#4c55a4]/20 transition-all mb-3 cursor-pointer"
-            >
-              Log In
-            </button>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Don't have an account?{" "}
-              <button onClick={() => {
-                const currentPath = window.location.pathname + window.location.search;
-                router.push(`/signup?redirect=${encodeURIComponent(currentPath)}`);
-              }} className="text-[#4c55a4] hover:underline font-bold">
-                Sign up
-              </button>
-            </p>
-          </div>
-        </div>
-      )}
 
     </div>
   );

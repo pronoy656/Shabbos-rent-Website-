@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
-import { QueryProvider } from "@/providers/QueryProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,7 +37,6 @@ export const metadata: Metadata = {
 };
 
 import ToastContainer from "@/components/ui/ToastContainer";
-import { Toaster } from "sonner";
 
 export default function RootLayout({
   children,
@@ -52,13 +50,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="font-sans min-h-full flex flex-col" suppressHydrationWarning>
-        <QueryProvider>
-          <LanguageProvider>
-            {children}
-            <ToastContainer />
-            <Toaster position="top-right" richColors closeButton />
-          </LanguageProvider>
-        </QueryProvider>
+        <LanguageProvider>
+          {children}
+          <ToastContainer />
+        </LanguageProvider>
       </body>
     </html>
   );
