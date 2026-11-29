@@ -57,7 +57,7 @@ export default function MainNavbar() {
             <img
               src="/__לוגו רקע שקוף-02_.png"
               alt="Shabos Rent Logo"
-              className="w-auto h-16 object-contain shrink-0 transition-transform group-hover:scale-105"
+              className="w-auto h-11 sm:h-16 object-contain shrink-0 transition-transform group-hover:scale-105"
             />
           </Link>
 
