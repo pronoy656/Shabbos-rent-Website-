@@ -370,7 +370,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                  {targetApartment?.title || "Beautiful Apartment in Jerusalem"}
                </h1>
                {/* Location Details with explicit labels */}
-               <div className="mt-3 p-3.5 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-zinc-200 dark:border-zinc-800 text-xs space-y-1 inline-block min-w-[280px]">
+               <div className="mt-3 p-3.5 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-zinc-200 dark:border-zinc-800 text-xs space-y-1 block w-full min-w-0 sm:inline-block sm:w-auto sm:min-w-[280px]">
                  <div className="flex items-center gap-1.5 text-zinc-900 dark:text-white font-bold text-sm">
                    <MapPin className="w-4 h-4 text-[#4c55a4] shrink-0" />
                    <span className="text-zinc-500 dark:text-zinc-400 font-semibold">City:</span>
@@ -418,7 +418,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
             {/* Image Gallery */}
             <div className="space-y-4">
               {/* Main Image */}
-              <div className="w-full h-[400px] md:h-[500px] bg-zinc-200 dark:bg-zinc-800 rounded-3xl overflow-hidden relative group shadow-sm">
+              <div className="w-full h-[280px] sm:h-[400px] md:h-[500px] bg-zinc-200 dark:bg-zinc-800 rounded-3xl overflow-hidden relative group shadow-sm">
                  {/* eslint-disable-next-line @next/next/no-img-element */}
                  <img 
                    src={activeImage} 
