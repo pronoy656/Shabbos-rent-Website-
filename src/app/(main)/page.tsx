@@ -41,7 +41,7 @@ export default function HomePage() {
         {/* Hero Content */}
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-3xl">
-            <h1 className="text-[3.5rem] md:text-6xl lg:text-[4rem] leading-[1.1] font-bold text-zinc-900 dark:text-white tracking-tight mb-6">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] leading-[1.1] font-bold text-zinc-900 dark:text-white tracking-tight mb-6">
               {t("hero.title1")} <br />
               {t("hero.title2")} <span className="text-[#4c55a4]">{t("hero.title3")}</span>
             </h1>
@@ -59,7 +59,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 text-sm font-bold text-zinc-700 dark:text-zinc-300">
                 <Navigation className="w-4 h-4 text-[#4c55a4]" />
                 {t("hero.badge_walking")}
-              </div>
+n              </div>
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 text-sm font-bold text-zinc-700 dark:text-zinc-300">
                 <ShieldCheck className="w-4 h-4 text-[#4c55a4]" />
                 {t("hero.badge_verified")}
@@ -89,3 +89,4 @@ export default function HomePage() {
     </div>
   );
 }
+
