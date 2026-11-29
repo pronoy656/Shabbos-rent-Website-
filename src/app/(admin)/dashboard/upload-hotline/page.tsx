@@ -127,7 +127,8 @@ export default function UploadHotlinePage() {
                      <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Missed Calls Log</h2>
                      <p className="text-sm text-zinc-500">Calls not answered by any staff member in the routing chain.</p>
                   </div>
-                  <table className="w-full text-left text-sm">
+                  <div className="overflow-x-auto">
+                   <table className="w-full text-left text-sm">
                      <thead className="bg-zinc-50/50 dark:bg-zinc-800/30 text-zinc-900 dark:text-white font-semibold border-b border-zinc-200 dark:border-zinc-800">
                         <tr>
                            <th className="px-5 py-3">Time</th>
@@ -163,6 +164,7 @@ export default function UploadHotlinePage() {
                         ))}
                      </tbody>
                   </table>
+                   </div>
                </div>
             )}
 
