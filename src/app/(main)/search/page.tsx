@@ -283,14 +283,14 @@ function SearchContent() {
       <MainNavbar />
       
       {/* Search Header */}
-      <div className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 pt-8 pb-8 sticky top-0 z-40">
+      <div className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 pt-4 pb-4 md:pt-8 md:pb-8 sticky top-0 z-40">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="flex-1 max-w-4xl">
-              <h1 className="text-3xl font-extrabold text-zinc-900 dark:text-white mb-2 capitalize">
+              <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-white mb-2 capitalize">
                 {typeParam === "swap" ? t("search_page.swap_matches") : t("search_page.search_results")} {formattedCity ? `${t("search_page.in")} ${formattedCity}` : ""}
               </h1>
-              <p className="text-zinc-600 dark:text-zinc-400 font-medium mb-4">
+              <p className="hidden md:block text-zinc-600 dark:text-zinc-400 font-medium mb-4">
                 {processedApartments.length} {typeParam === "swap" ? t("search_page.properties_swap") : t("search_page.places_stay")} {formattedCity ? `${t("search_page.in")} ${formattedCity} ` : ""}{t("search_page.for_shabbos")}
               </p>
               
