@@ -22,10 +22,10 @@ export default function HomePage() {
       <MainNavbar />
       
       {/* Hero Section */}
-      <section className="relative w-full pt-16 pb-24 md:pt-20 md:pb-36 overflow-hidden">
+      <section className="relative w-full pt-10 pb-16 md:pt-20 md:pb-36 overflow-hidden">
         
         {/* Background Image & Gradient Overlay */}
-        <div className="absolute inset-0 z-0 bg-white dark:bg-zinc-950">
+        <div className="absolute inset-0 z-0 hidden md:block bg-white dark:bg-zinc-950">
           <div className="w-full h-full relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
@@ -46,24 +46,34 @@ export default function HomePage() {
               {t("hero.title2")} <span className="text-[#4c55a4]">{t("hero.title3")}</span>
             </h1>
             
-            <p className="text-xl md:text-2xl text-zinc-800 dark:text-zinc-200 font-medium leading-relaxed mb-10 max-w-xl">
+            <p className="text-base sm:text-xl md:text-2xl text-zinc-800 dark:text-zinc-200 font-medium leading-relaxed mb-10 max-w-xl">
               {t("hero.subtitle")}
             </p>
 
             {/* Badges */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 text-sm font-bold text-zinc-700 dark:text-zinc-300">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm font-bold text-zinc-700 dark:text-zinc-300">
                 <ArrowRightLeft className="w-4 h-4 text-[#4c55a4]" />
                 {t("hero.badge_rent")}
               </div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 text-sm font-bold text-zinc-700 dark:text-zinc-300">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm font-bold text-zinc-700 dark:text-zinc-300">
                 <Navigation className="w-4 h-4 text-[#4c55a4]" />
                 {t("hero.badge_walking")}
 n              </div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 text-sm font-bold text-zinc-700 dark:text-zinc-300">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm font-bold text-zinc-700 dark:text-zinc-300">
                 <ShieldCheck className="w-4 h-4 text-[#4c55a4]" />
                 {t("hero.badge_verified")}
               </div>
+            </div>
+
+            {/* Mobile hero image */}
+            <div className="mt-8 md:hidden rounded-3xl overflow-hidden shadow-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/ChatGPT%20Image%20Jul%2010,%202026,%2002_11_20%20AM.png"
+                alt="Hero"
+                className="w-full h-56 object-cover"
+              />
             </div>
           </div>
         </div>
