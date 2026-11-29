@@ -24,7 +24,7 @@ export default function AddApartmentModal({ isOpen, onClose }: AddApartmentModal
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden border border-zinc-200 dark:border-zinc-800 animate-in zoom-in-95 duration-300 relative flex flex-col md:flex-row">
+      <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-zinc-200 dark:border-zinc-800 animate-in zoom-in-95 duration-300 relative flex flex-col md:flex-row">
         
         {/* Close Button */}
         <button 
