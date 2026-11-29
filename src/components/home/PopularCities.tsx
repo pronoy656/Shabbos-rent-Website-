@@ -15,7 +15,7 @@ export default function PopularCities() {
   return (
     <section className="container mx-auto px-4 pb-20 font-sans">
       <div className="relative mb-8 text-center flex flex-col items-center justify-center min-h-[60px]">
-        <h2 className="text-[32px] font-extrabold text-[#0B1536] dark:text-white mb-1 tracking-tight">{t("popular_cities.title")}</h2>
+        <h2 className="text-2xl sm:text-[32px] font-extrabold text-[#0B1536] dark:text-white mb-1 tracking-tight">{t("popular_cities.title")}</h2>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">{t("popular_cities.subtitle")}</p>
         <div className="mt-4 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2">
           <Link href="/search" className="px-5 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800 text-[#4c55a4] dark:text-indigo-400 text-sm font-bold bg-white dark:bg-zinc-900 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 transition-colors shadow-sm">
@@ -24,9 +24,9 @@ export default function PopularCities() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5">
+      <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-3 lg:grid-cols-5 lg:gap-5">
         {cities.map((city, idx) => (
-          <Link key={idx} href={`/search?city=${city.query}`} className="group relative h-[190px] sm:h-[240px] rounded-[20px] overflow-hidden block bg-transparent p-[3px]">
+          <Link key={idx} href={`/search?city=${city.query}`} className="group relative h-[200px] sm:h-[240px] w-[240px] shrink-0 snap-start md:w-auto rounded-[20px] overflow-hidden block bg-transparent p-[3px]">
             {/* Animated Border Background (Visible on Hover) */}
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
               <span className="absolute inset-[-100%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#e4e4e7_0%,#8b5cf6_33%,#ec4899_66%,#e4e4e7_100%)] dark:bg-[conic-gradient(from_90deg_at_50%_50%,#27272a_0%,#8b5cf6_33%,#ec4899_66%,#27272a_100%)]" />
