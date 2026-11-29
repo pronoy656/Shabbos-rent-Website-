@@ -302,7 +302,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
                <h3 className="text-lg font-bold text-zinc-900 dark:text-white">Upcoming Shabbos Availability</h3>
                <button className="text-sm font-semibold text-blue-600 dark:text-blue-400">Bulk Update</button>
             </div>
-            <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-hidden">
+            <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-x-auto">
                <table className="w-full text-left text-sm">
                   <thead className="bg-zinc-50/50 dark:bg-zinc-800/50 text-zinc-900 dark:text-white font-semibold">
                      <tr>
@@ -344,7 +344,7 @@ export default function ApartmentDetailsPage({ params }: { params: Promise<{ id:
         {activeTab === "rentals" && (
           <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900 p-6">
             <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-6">Rental History</h3>
-            <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-hidden">
+            <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-x-auto">
                <table className="w-full text-left text-sm">
                   <thead className="bg-zinc-50/50 dark:bg-zinc-800/50 text-zinc-900 dark:text-white font-semibold">
                      <tr>
