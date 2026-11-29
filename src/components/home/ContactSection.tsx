@@ -35,7 +35,7 @@ export default function ContactSection() {
         <div className="grid lg:grid-cols-5 bg-white dark:bg-zinc-900 rounded-[32px] shadow-xl shadow-zinc-200/40 dark:shadow-none border border-zinc-100 dark:border-zinc-800 overflow-hidden min-h-[650px]">
           
           {/* Contact Info (Left Side) */}
-          <div className="lg:col-span-2 bg-[#364187] text-white p-12 flex flex-col justify-between relative overflow-hidden">
+          <div className="lg:col-span-2 bg-[#364187] text-white p-6 sm:p-12 flex flex-col justify-between relative overflow-hidden">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/20 bg-white/5 mb-8 w-fit">
                 <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -116,7 +116,7 @@ export default function ContactSection() {
           </div>
 
           {/* Contact Form (Right Side) */}
-          <div className="lg:col-span-3 p-12 lg:pt-16 bg-white dark:bg-zinc-900 flex flex-col justify-between">
+          <div className="lg:col-span-3 p-6 sm:p-12 lg:pt-16 bg-white dark:bg-zinc-900 flex flex-col justify-between">
             <div className="mb-8">
               <h3 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">{t("contact.send_message")}</h3>
               <p className="text-zinc-500 text-[15px]">{t("contact.form_desc")}</p>
