@@ -566,7 +566,7 @@ export default function UserDashboardPage() {
 
   return (
     <>
-    <div className="h-screen bg-zinc-50 dark:bg-zinc-950 flex flex-col font-sans">
+    <div className="h-dvh bg-zinc-50 dark:bg-zinc-950 flex flex-col font-sans">
       <MainNavbar />
       
       <div className="flex-1 flex overflow-hidden">
