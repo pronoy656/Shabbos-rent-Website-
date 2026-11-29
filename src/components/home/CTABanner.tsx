@@ -36,7 +36,7 @@ export default function CTABanner() {
           />
 
           {/* Content */}
-          <div className="relative z-10 px-8 md:px-16 py-14 md:py-16">
+          <div className="relative z-10 px-5 sm:px-8 md:px-16 py-14 md:py-16">
             <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
 
               {/* Left: Text */}
@@ -77,11 +77,11 @@ export default function CTABanner() {
               </div>
 
               {/* Right: Stats Grid */}
-              <div className="grid grid-cols-2 gap-4 flex-shrink-0">
+              <div className="grid grid-cols-2 gap-4 flex-shrink-0 w-full sm:w-auto">
                 {stats.map((s, i) => (
                   <div
                     key={i}
-                    className="flex flex-col items-center justify-center gap-2 w-36 h-32 bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl backdrop-blur-sm transition-all"
+                    className="flex flex-col items-center justify-center gap-2 w-full sm:w-36 h-32 bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl backdrop-blur-sm transition-all"
                   >
                     <div className="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
                       <s.icon className="w-4.5 h-4.5 text-white w-5 h-5" />
