@@ -87,10 +87,10 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
 
   return (
     <>
-      <div className="container mx-auto bg-white dark:bg-zinc-950 rounded-2xl shadow-xl border border-zinc-100 dark:border-zinc-800 p-6 relative z-10 -mt-12 md:-mt-20 lg:-mt-24">
+      <div className="container mx-auto bg-white dark:bg-zinc-950 rounded-2xl shadow-xl border border-zinc-100 dark:border-zinc-800 p-4 sm:p-6 relative z-10 -mt-12 md:-mt-20 lg:-mt-24">
       
       {/* Tabs */}
-      <div className="inline-flex items-center gap-1 p-1 mb-8 bg-zinc-100 dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800">
+      <div className="flex w-fit mx-auto items-center gap-1 p-1 mb-6 sm:mb-8 bg-zinc-100 dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800">
         <button
           onClick={() => {
             setActiveTab("rent");
@@ -126,7 +126,7 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
       </div>
 
       {/* Row 1: Always Visible Fields */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 items-end">
+      <div className="grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-5 items-end">
         
         {/* Where (City) */}
         <div className="lg:col-span-2 space-y-1.5">
@@ -193,7 +193,7 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
       </div>
 
       {/* Row 2: Additional Fields & Search Button */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 items-end mt-5">
+      <div className="grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-5 items-end mt-4 sm:mt-5">
         
         {/* Weekend */}
         <div className="lg:col-span-2 space-y-1.5">
@@ -229,7 +229,7 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
         </div>
 
         {/* Price Range */}
-        <div className="lg:col-span-3 space-y-1.5">
+        <div className="col-span-2 lg:col-span-3 space-y-1.5">
           <label className="text-xs font-bold text-zinc-900 dark:text-white">Price Range (₪)</label>
           <div className="flex items-center gap-2">
             <input 
@@ -251,7 +251,7 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
         </div>
 
         {/* Guests */}
-        <div className="lg:col-span-2 space-y-1.5">
+        <div className="col-span-2 lg:col-span-2 space-y-1.5">
           <label className="text-xs font-bold text-zinc-900 dark:text-white">{t("search_widget.guests")}</label>
           <CustomSelect
             icon={Users}
@@ -270,7 +270,7 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
         </div>
 
         {/* Search Button */}
-        <div className="lg:col-span-3">
+        <div className="col-span-2 lg:col-span-3">
           {activeTab === "swap" ? (
             <button 
               onClick={() => {
