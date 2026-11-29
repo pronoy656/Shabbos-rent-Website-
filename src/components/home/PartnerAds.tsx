@@ -141,7 +141,7 @@ export default function PartnerAds() {
           <button
             onClick={() => goTo(currentIndex - 1)}
             disabled={currentIndex === 0}
-            className="flex-shrink-0 w-12 h-12 rounded-full bg-white dark:bg-zinc-800 border-2 border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center justify-center text-zinc-600 dark:text-white
+            className="flex-shrink-0 w-12 h-12 hidden sm:flex rounded-full bg-white dark:bg-zinc-800 border-2 border-zinc-200 dark:border-zinc-700 shadow-lg items-center justify-center text-zinc-600 dark:text-white
                        disabled:opacity-25 disabled:cursor-not-allowed
                        hover:enabled:bg-[#4c55a4] hover:enabled:border-[#4c55a4] hover:enabled:text-white hover:enabled:shadow-xl hover:enabled:-translate-x-0.5
                        transition-all duration-200"
@@ -225,7 +225,7 @@ export default function PartnerAds() {
           <button
             onClick={() => goTo(currentIndex + 1)}
             disabled={currentIndex >= totalSlides}
-            className="flex-shrink-0 w-12 h-12 rounded-full bg-white dark:bg-zinc-800 border-2 border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center justify-center text-zinc-600 dark:text-white
+            className="flex-shrink-0 w-12 h-12 hidden sm:flex rounded-full bg-white dark:bg-zinc-800 border-2 border-zinc-200 dark:border-zinc-700 shadow-lg items-center justify-center text-zinc-600 dark:text-white
                        disabled:opacity-25 disabled:cursor-not-allowed
                        hover:enabled:bg-[#4c55a4] hover:enabled:border-[#4c55a4] hover:enabled:text-white hover:enabled:shadow-xl hover:enabled:translate-x-0.5
                        transition-all duration-200"
