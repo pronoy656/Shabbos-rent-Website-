@@ -44,7 +44,7 @@ function CustomSelect({ icon: Icon, value, onChange, options, placeholder }: Cus
             <ChevronDown className="h-4 w-4 text-zinc-400" />
           </div>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-[240px] rounded-xl border-zinc-200 dark:border-zinc-800 p-1.5 shadow-xl">
+        <DropdownMenuContent align="start" className="w-[calc(100vw-2rem)] max-w-[240px] rounded-xl border-zinc-200 dark:border-zinc-800 p-1.5 shadow-xl">
           {options.map((option) => (
             <DropdownMenuItem 
               key={option.value} 
@@ -96,7 +96,7 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
             setActiveTab("rent");
             onSearch?.(false);
           }}
-          className={`flex items-center justify-center gap-2 px-8 py-2.5 rounded-lg font-bold text-sm transition-all ${
+          className={`flex items-center justify-center gap-2 px-4 sm:px-8 py-2.5 rounded-lg font-bold text-sm transition-all ${
             activeTab === "rent"
               ? "bg-[#4c55a4] text-white shadow-sm"
               : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-300"
@@ -114,7 +114,7 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
               onSearch?.(hasSearchedSwap);
             }
           }}
-          className={`flex items-center justify-center gap-2 px-8 py-2.5 rounded-lg font-bold text-sm transition-all ${
+          className={`flex items-center justify-center gap-2 px-4 sm:px-8 py-2.5 rounded-lg font-bold text-sm transition-all ${
             activeTab === "swap"
               ? "bg-[#4c55a4] text-white shadow-sm"
               : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-300"
@@ -393,7 +393,7 @@ export default function SearchWidget({ onSearch }: SearchWidgetProps) {
           </div>
           
           {showMap && (
-            <div className="w-full h-[400px] bg-zinc-200 dark:bg-zinc-800 rounded-3xl overflow-hidden mb-10 border border-zinc-200 dark:border-zinc-700 animate-in fade-in duration-300 shadow-sm">
+            <div className="w-full h-[260px] sm:h-[400px] bg-zinc-200 dark:bg-zinc-800 rounded-3xl overflow-hidden mb-10 border border-zinc-200 dark:border-zinc-700 animate-in fade-in duration-300 shadow-sm">
                 <iframe 
                   width="100%" 
                   height="100%" 
