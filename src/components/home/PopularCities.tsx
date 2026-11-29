@@ -26,7 +26,7 @@ export default function PopularCities() {
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5">
         {cities.map((city, idx) => (
-          <Link key={idx} href={`/search?city=${city.query}`} className="group relative h-[240px] rounded-[20px] overflow-hidden block bg-transparent p-[3px]">
+          <Link key={idx} href={`/search?city=${city.query}`} className="group relative h-[190px] sm:h-[240px] rounded-[20px] overflow-hidden block bg-transparent p-[3px]">
             {/* Animated Border Background (Visible on Hover) */}
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
               <span className="absolute inset-[-100%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#e4e4e7_0%,#8b5cf6_33%,#ec4899_66%,#e4e4e7_100%)] dark:bg-[conic-gradient(from_90deg_at_50%_50%,#27272a_0%,#8b5cf6_33%,#ec4899_66%,#27272a_100%)]" />
