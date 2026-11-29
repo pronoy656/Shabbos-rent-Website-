@@ -153,7 +153,7 @@ export default function AdminLayout({
       </aside>
       
       {/* Main Content Area */}
-      <main className="flex-1 md:pl-72">
+      <main className="flex-1 min-w-0 md:pl-72">
         {/* Top Header */}
         <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-zinc-200 bg-white/80 backdrop-blur-md px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 dark:border-zinc-800 dark:bg-black/80 justify-between md:justify-end">
           <button 
