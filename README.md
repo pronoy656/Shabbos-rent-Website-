@@ -4,7 +4,7 @@
 
 **Rent or swap apartments for Shabbos and Yom Tov — with walking-distance search.**
 
-![Shabbos Rent cover](docs/cover.jpg)
+![Shabbos Rent cover](docs/Shabos-rent%20(mockup).png)
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
@@ -38,25 +38,25 @@
 
 Browse apartments for Shabbos and Yom Tov stays across Israel. Search by keyword, city, neighborhood, or a target shul/address, then filter by walking distance, date/weekend, rooms, bathrooms, property type, and Shabbos amenities (kosher kitchen, Shabbos elevator, Shabbos plata, hot water urn, Sukkah balcony, and more). Listings show ₪/weekend pricing, beds, rooms, guests, walk time, and availability.
 
-![Apartment listing](docs/screenshots/listing.jpg)
+![Apartment listing](docs/listing%20(1).jpg)
 
 ## 🔄 Apartment Swap
 
 Homeowners can exchange apartments with each other instead of renting. The swap flow requires both parties to enable Swap in their dashboard; swaps are then tracked and managed with Pending / Completed / Cancelled statuses.
 
-![Apartment swap management](docs/screenshots/swap.jpg)
+![Apartment swap management](docs/swap.jpg)
 
 ## 🛠️ Admin Dashboard
 
 A full admin/superadmin area to run the platform: total and active apartments, completed rentals, unpaid fees, monthly revenue, search demand by city, and recent activity — plus management for apartments, owners, renters, rentals, swaps, weekends, news, advertisements, alerts, payments, ambassadors, and review moderation.
 
-![Admin dashboard](docs/screenshots/dashboard.jpg)
+![Admin dashboard](docs/dashboard.jpg)
 
 ## 🤝 Ambassador Partner Program
 
 Ambassadors earn recurring commissions by connecting property owners and hosting communities to the platform. The program includes an application flow and a portal for tracking referrals, earnings, and payouts.
 
-![Ambassador program](docs/screenshots/ambassador.jpg)
+![Ambassador program](docs/ambassador.jpg)
 
 ---
 
