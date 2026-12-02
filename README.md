@@ -27,40 +27,14 @@
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-<table>
-  <tr>
-    <td width="50%">
-      <h3>🚶 Smart Apartment Search</h3>
-      Find the perfect place with advanced filters — city, neighborhood, walking distance, date/weekend, rooms, bathrooms, property type, and Shabbos amenities (kosher kitchen, Shabbos elevator, Shabbos plata, hot water urn, Sukkah balcony, and more), with sorting and pagination.
-    </td>
-    <td width="50%">
-      <h3>🔄 Rent or Swap</h3>
-      Choose to rent or swap apartments based on your needs and preferences. Homeowners can exchange homes with other families for Shabbos and Yom Tov, with swaps tracked through Pending / Completed / Cancelled statuses.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <h3>🤝 Ambassador Partner Program</h3>
-      Earn recurring commissions by connecting property owners and hosting communities to the platform. Includes an application flow and a portal for tracking referrals, earnings, and payouts.
-    </td>
-    <td width="50%">
-      <h3>🛠️ Admin Dashboard</h3>
-      A full admin/superadmin area to run the platform — listings, users, rentals, swaps, ads, payments, and analytics charts for monthly revenue and search demand by city.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <h3>👤 User Dashboard</h3>
-      Manage bookings, listings, favorites, and profile from one place — including weekend planning for upcoming stays.
-    </td>
-    <td width="50%">
-      <h3>🌍 Bilingual & Responsive</h3>
-      English and Hebrew UI with full RTL support, system-aware light/dark themes, and mobile-first layouts across public pages and dashboards.
-    </td>
-  </tr>
-</table>
+- **Smart Apartment Search** — Advanced filters for city, neighborhood, walking distance, date/weekend, rooms, bathrooms, property type, and Shabbos amenities (kosher kitchen, Shabbos elevator, Shabbos plata, hot water urn, Sukkah balcony), with sorting and pagination.
+- **Rent or Swap** — Rent an apartment or swap homes with other families for Shabbos and Yom Tov. Swaps are tracked and managed through Pending / Completed / Cancelled statuses.
+- **Ambassador Partner Program** — Ambassadors earn recurring commissions by connecting property owners and hosting communities, with an application flow and a portal for tracking referrals, earnings, and payouts.
+- **Admin Dashboard** — Full platform management: listings, users, rentals, swaps, advertisements, payments, review moderation, and analytics for monthly revenue and search demand by city.
+- **User Dashboard** — Manage bookings, listings, favorites, weekend plans, and profile from one place.
+- **Bilingual & Responsive** — English and Hebrew UI with full RTL support, system-aware light/dark themes, and mobile-first layouts across public pages and dashboards.
 
 > ℹ️ The app currently runs as a front-end demo with local data (no live API integration yet).
 
