@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/Shabos-rent%20(mockup).png" alt="Shabbos Rent — Apartment Rental Platform" width="100%" />
-</p>
-
 <h1 align="center">🏠 Shabbos Rent</h1>
 
 <p align="center">
@@ -23,6 +19,10 @@
   <a href="#-platform-tour">Platform Tour</a> ·
   <a href="#-tech-stack">Tech Stack</a> ·
   <a href="#-getting-started">Getting Started</a>
+</p>
+
+<p align="center">
+  <img src="docs/Shabos-rent%20(mockup).png" alt="Shabbos Rent — Apartment Rental Platform" width="100%" />
 </p>
 
 ---
