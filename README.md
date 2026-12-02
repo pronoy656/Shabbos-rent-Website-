@@ -4,6 +4,8 @@
 
 **Rent or swap apartments for Shabbos and Yom Tov — with walking-distance search.**
 
+![Shabbos Rent cover](docs/cover.jpg)
+
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org)
@@ -12,27 +14,51 @@
 
 ### 🌐 [Live Demo](https://shabbos-rent-website.vercel.app)
 
-![Shabbos Rent hero](public/ChatGPT%20Image%20Jul%2010,%202026,%2002_11_20%20AM.png)
-
 </div>
 
 ---
 
-## ✨ Features
+## ✨ Key Features
 
-- 🏡 **Rent & Swap listings** — browse apartments for rent or swap homes with other families for Shabbos and Yom Tov
 - 🚶 **Walking Distance search** — find stays within walking distance of synagogues and community points
-- 🔍 **Advanced search & filters** — keyword, city, neighborhood, price, guests, rooms, amenities, with sorting and pagination
-- 🖼️ **Apartment details** — photo gallery, amenities, location map, and owner information
+- 🏡 **Rent or Swap** — rent an apartment, or swap homes with other families for Shabbos and Yom Tov
+- 🔍 **Advanced search & filters** — keyword, city, neighborhood, price, guests, rooms, Shabbos amenities, with sorting and pagination
+- 🤝 **Ambassador Partner Program** — earn recurring commissions by connecting property owners and hosting communities
 - 👤 **User dashboard** — manage bookings, listings, favorites, and profile
-- 🛠️ **Admin dashboard** — listings, users, hotline routing, PDF apartment imports, partner ads, and analytics charts
-- 🤝 **Ambassador dashboard** — referral and earnings overview
-- ➕ **Add your apartment** — guided listing flow with photo upload
+- 🛠️ **Admin dashboard** — listings, users, rentals, swaps, ads, payments, and analytics charts
 - 🌍 **Bilingual UI** — English and Hebrew with full RTL support
 - 🌙 **Dark mode** — system-aware light/dark themes
 - 📱 **Fully responsive** — mobile-first layouts across public pages and dashboards
 
 > ℹ️ The app currently runs as a front-end demo with local data (no live API integration yet).
+
+---
+
+## 🔍 Apartment Search & Listing
+
+Browse apartments for Shabbos and Yom Tov stays across Israel. Search by keyword, city, neighborhood, or a target shul/address, then filter by walking distance, date/weekend, rooms, bathrooms, property type, and Shabbos amenities (kosher kitchen, Shabbos elevator, Shabbos plata, hot water urn, Sukkah balcony, and more). Listings show ₪/weekend pricing, beds, rooms, guests, walk time, and availability.
+
+![Apartment listing](docs/screenshots/listing.jpg)
+
+## 🔄 Apartment Swap
+
+Homeowners can exchange apartments with each other instead of renting. The swap flow requires both parties to enable Swap in their dashboard; swaps are then tracked and managed with Pending / Completed / Cancelled statuses.
+
+![Apartment swap management](docs/screenshots/swap.jpg)
+
+## 🛠️ Admin Dashboard
+
+A full admin/superadmin area to run the platform: total and active apartments, completed rentals, unpaid fees, monthly revenue, search demand by city, and recent activity — plus management for apartments, owners, renters, rentals, swaps, weekends, news, advertisements, alerts, payments, ambassadors, and review moderation.
+
+![Admin dashboard](docs/screenshots/dashboard.jpg)
+
+## 🤝 Ambassador Partner Program
+
+Ambassadors earn recurring commissions by connecting property owners and hosting communities to the platform. The program includes an application flow and a portal for tracking referrals, earnings, and payouts.
+
+![Ambassador program](docs/screenshots/ambassador.jpg)
+
+---
 
 ## 🧰 Tech Stack
 
